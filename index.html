@@ -188,7 +188,7 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 .em-opt.sel{border-color:var(--primary);background:var(--primary-light)}
 .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--text);color:#fff;padding:.8rem 1.3rem;border-radius:var(--radius);box-shadow:var(--shadow-lg);z-index:2000;font-size:.875rem;display:flex;gap:.5rem;align-items:center;max-width:380px}
 .toast.success{background:var(--success)}.toast.error{background:var(--danger)}.toast.warn{background:var(--warning)}
-.alert-banner{padding:.85rem 1.1rem;border-radius:var(--radius);margin-bottom:1.25rem;border-left:4px solid var(--warning);background:#fef3c7;font-size:.875rem;display:flex;gap:.6rem;align-items:flex-start}
+.alert-banner{padding:.85rem 1.1rem;border-radius:var(--radius);margin-bottom:1.25rem;border-left:4px solid var(--warning);background:#fef3c7;font-size:.875rem;display:flex;gap:.6rem;align-items:flex-start;flex-wrap:wrap}
 .login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;text-align:center;padding:2rem;background:linear-gradient(135deg,#eef2ff,#faf5ff)}
 .login-card{background:#fff;padding:2.5rem;border-radius:16px;box-shadow:var(--shadow-lg);max-width:480px;width:100%}
 .login-card h1{font-size:1.6rem;margin-bottom:.5rem}
@@ -297,9 +297,9 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 /* ═══════════ ВАШ CLIENT ID УЖЕ ВСТАВЛЕН ═══════════ */
 const GOOGLE_CLIENT_ID = '52537077192-jti96ndcn4803n6kfbqdm9ogb3v3fr29.apps.googleusercontent.com';
 
-const SCOPES = 'https://www.googleapis.com/auth/drive';
+const SCOPES = 'https://www.googleapis.com/auth/drive openid email profile';
 const FILE_NAME = 'knowledge-base.json';
-const LS_KEY = 'kb_cache_v2', LS_CFG = 'kb_config_v2';
+const LS_KEY = 'kb_cache_v2', LS_CFG = 'kb_config_v2', DRAFT_KEY = 'kb_draft_v1';
 const EMOJIS=['📁','🖥️','🌐','🔧','🔐','📷','🎤','💾','📋','⚙️','🐛','📖','🚀','💡','🔌','🖨️','📡','🗄️'];
 const BT={heading:{l:'Заголовок',i:'🔤'},paragraph:{l:'Текст',i:'📝'},command:{l:'Команда',i:'💻'},warning:{l:'Внимание',i:'⚠️'},info:{l:'Инфо',i:'ℹ️'},success:{l:'Совет',i:'✅'},list:{l:'Список',i:'📋'},table:{l:'Таблица',i:'📊'},image:{l:'Картинка',i:'🖼️'}};
 
@@ -405,7 +405,7 @@ articles:[
 let cfg={fileId:'',poll:15};
 let db={categories:[],articles:[]};
 let ui={view:'welcome',artId:null,catId:null,q:'',blocks:[],emoji:'📁',editStart:null};
-let g={token:null,tokenClient:null,user:null,rev:null,pollTimer:null,dirty:false,pushTimer:null};
+let g={token:null,tokenClient:null,user:null,rev:null,pollTimer:null,dirty:false,pushTimer:null,refreshTimer:null,refreshResolve:null,draftTimer:null};
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>new Date().toISOString();
@@ -415,6 +415,7 @@ const fmt=iso=>iso?new Date(iso).toLocaleString('ru-RU',{day:'2-digit',month:'2-
 const cats=()=>db.categories.filter(c=>!c.deleted);
 const arts=()=>db.articles.filter(a=>!a.deleted);
 const artsOf=id=>arts().filter(a=>a.categoryId===id);
+const once=f=>{let c=false;return(...a)=>{if(!c){c=true;f(...a)}}};
 function toast(msg,type='success'){const t=document.createElement('div');t.className='toast '+type;t.innerHTML=(type==='success'?'✅':type==='error'?'❌':type==='warn'?'⚠️':'ℹ️')+' '+esc(msg);document.body.appendChild(t);setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(()=>t.remove(),300)},3000)}
 function setSync(state,text){const d=document.getElementById('syncDot'),t=document.getElementById('syncText');d.className='sync-dot '+state;t.textContent=text}
 
@@ -423,7 +424,29 @@ function cacheLoad(){try{const r=localStorage.getItem(LS_KEY);if(r){const p=JSON
 function cfgSave(){localStorage.setItem(LS_CFG,JSON.stringify(cfg))}
 function cfgLoad(){try{const r=localStorage.getItem(LS_CFG);if(r)cfg={...cfg,...JSON.parse(r)}}catch(e){}}
 
-/* ═══════════ АВТОРИЗАЦИЯ ═══════════ */
+/* ═══════════ ЧЕРНОВИКИ (автосохранение редактора) ═══════════ */
+function draftFields(){const t=document.getElementById('edTitle'),d=document.getElementById('edDesc'),s=document.getElementById('edStatus'),tg=document.getElementById('edTags');return{title:t?t.value:'',desc:d?d.value:'',status:s?s.value:'draft',tags:tg?tg.value:''}}
+function touchDraft(){clearTimeout(g.draftTimer);g.draftTimer=setTimeout(()=>{if(ui.view!=='editor'||!ui.artId)return;try{const f=draftFields();localStorage.setItem(DRAFT_KEY,JSON.stringify({artId:ui.artId,ts:Date.now(),title:f.title,desc:f.desc,status:f.status,tags:f.tags,blocks:ui.blocks}))}catch(e){}},700)}
+function loadDraft(){try{const r=localStorage.getItem(DRAFT_KEY);return r?JSON.parse(r):null}catch(e){return null}}
+function clearDraft(){localStorage.removeItem(DRAFT_KEY)}
+function restoreDraft(){const d=loadDraft();if(!d)return;ui.blocks=d.blocks||[];const set=(id,v)=>{const el=document.getElementById(id);if(el!=null)el.value=v};set('edTitle',d.title);set('edDesc',d.desc);set('edStatus',d.status);set('edTags',d.tags);renderBlocks();const b=document.getElementById('draftBanner');if(b)b.style.display='none';toast('Черновик восстановлен')}
+function discardDraft(){clearDraft();const b=document.getElementById('draftBanner');if(b)b.style.display='none';toast('Черновик удалён','warn')}
+
+/* ═══════════ АВТОРИЗАЦИЯ + АВТОПРОДЛЕНИЕ СЕССИИ ═══════════ */
+function scheduleRefresh(){
+  clearTimeout(g.refreshTimer);
+  const exp=+sessionStorage.getItem('kb_token_exp')||0;
+  const delay=Math.max(60000,exp-Date.now()-5*60000);
+  g.refreshTimer=setTimeout(()=>{silentRefresh()},delay);
+}
+function silentRefresh(){
+  return new Promise(res=>{
+    if(!g.tokenClient){res(false);return}
+    g.refreshResolve=once(res);
+    try{g.tokenClient.requestAccessToken({prompt:'none'})}catch(e){if(g.refreshResolve){g.refreshResolve=null;res(false)}}
+    setTimeout(()=>{if(g.refreshResolve){const f=g.refreshResolve;g.refreshResolve=null;f(false)}},9000);
+  });
+}
 function initAuth(){
   const wait=setInterval(()=>{
     if(window.google&&window.google.accounts){
@@ -431,15 +454,21 @@ function initAuth(){
       g.tokenClient=google.accounts.oauth2.initTokenClient({
         client_id:GOOGLE_CLIENT_ID,scope:SCOPES,
         callback:r=>{
-          if(r.error){toast('Ошибка авторизации: '+r.error,'error');return}
+          if(r.error){
+            if(g.refreshResolve){const f=g.refreshResolve;g.refreshResolve=null;f(false)}
+            else toast('Ошибка авторизации: '+r.error,'error');
+            return;
+          }
           g.token=r.access_token;
           sessionStorage.setItem('kb_token',g.token);
           sessionStorage.setItem('kb_token_exp',Date.now()+(r.expires_in*1000-60000));
-          onSignedIn();
+          scheduleRefresh();
+          if(g.refreshResolve){const f=g.refreshResolve;g.refreshResolve=null;f(true)}
+          else onSignedIn();
         }
       });
       const saved=sessionStorage.getItem('kb_token'),exp=sessionStorage.getItem('kb_token_exp');
-      if(saved&&exp&&Date.now()<+exp){g.token=saved;onSignedIn()}
+      if(saved&&exp&&Date.now()<+exp){g.token=saved;scheduleRefresh();onSignedIn()}
     }
   },200);
   const waitGapi=setInterval(()=>{if(window.gapi){clearInterval(waitGapi);gapi.load('client',async()=>{await gapi.client.init({});gapi.client.load('https://www.googleapis.com/discovery/v1/apis/drive/v3/rest')})}},200);
@@ -448,6 +477,7 @@ function signIn(){if(!g.tokenClient){toast('Client ID ещё грузится, �
 function signOut(){
   if(g.token)google.accounts.oauth2.revoke(g.token);
   sessionStorage.removeItem('kb_token');sessionStorage.removeItem('kb_token_exp');
+  clearTimeout(g.refreshTimer);
   g.token=null;clearInterval(g.pollTimer);
   document.getElementById('app').style.display='none';
   document.getElementById('loginScreen').style.display='flex';
@@ -458,8 +488,8 @@ async function onSignedIn(){
   try{
     const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+g.token}});
     g.user=await r.json();
-    document.getElementById('userName').textContent=g.user.name||g.user.email;
-    document.getElementById('userAvatar').textContent=(g.user.name||g.user.email||'?')[0].toUpperCase();
+    document.getElementById('userName').textContent=g.user.name||g.user.email||'Пользователь';
+    document.getElementById('userAvatar').textContent=((g.user.name||g.user.email||'?')[0]||'?').toUpperCase();
   }catch(e){g.user={email:'user'}}
   cfgLoad();cacheLoad();renderSidebar();renderMain();
   if(!cfg.fileId){setSync('error','База не настроена');openSettings();return}
@@ -467,9 +497,13 @@ async function onSignedIn(){
   startPolling();
 }
 
-/* ═══════════ GOOGLE DRIVE ═══════════ */
-async function driveReq(url,opts={}){
+/* ═══════════ GOOGLE DRIVE (с повтором при 401) ═══════════ */
+async function driveReq(url,opts={},retried=false){
   const r=await fetch(url,{...opts,headers:{Authorization:'Bearer '+g.token,...(opts.headers||{})}});
+  if(r.status===401&&!retried){
+    const ok=await silentRefresh();
+    if(ok)return driveReq(url,opts,true);
+  }
   if(r.status===401){sessionStorage.removeItem('kb_token');toast('Сессия истекла — войдите снова','error');setTimeout(signOut,1500);throw new Error('Unauthorized')}
   return r;
 }
@@ -658,31 +692,32 @@ function saveArticle(){
   a.tags=document.getElementById('edTags').value.split(',').map(t=>t.trim()).filter(Boolean);
   a.blocks=ui.blocks.filter(b=>b.type==='table'?true:(b.content||'').trim());
   a.updatedAt=now();a.editor=g.user?.email;
+  clearDraft();
   ui.view='article';renderSidebar();renderMain();markDirty();toast('Статья сохранена — отправляется коллегам');
 }
 
 /* ═══════════ БЛОКИ ═══════════ */
-function addBlock(type){ui.blocks.push({id:uid(),type,content:''});renderBlocks();setTimeout(()=>{const ts=document.querySelectorAll('.ed-block textarea');const l=ts[ts.length-1];if(l){l.focus();l.scrollIntoView({behavior:'smooth',block:'center'})}},50)}
-function updBlock(id,v){const b=ui.blocks.find(x=>x.id===id);if(b)b.content=v}
-function delBlock(id){ui.blocks=ui.blocks.filter(x=>x.id!==id);renderBlocks()}
-function moveBlock(id,d){const i=ui.blocks.findIndex(x=>x.id===id);if(i<0)return;const j=i+d;if(j<0||j>=ui.blocks.length)return;[ui.blocks[i],ui.blocks[j]]=[ui.blocks[j],ui.blocks[i]];renderBlocks()}
+function addBlock(type){ui.blocks.push({id:uid(),type,content:''});renderBlocks();touchDraft();setTimeout(()=>{const ts=document.querySelectorAll('.ed-block textarea');const l=ts[ts.length-1];if(l){l.focus();l.scrollIntoView({behavior:'smooth',block:'center'})}},50)}
+function updBlock(id,v){const b=ui.blocks.find(x=>x.id===id);if(b)b.content=v;touchDraft()}
+function delBlock(id){ui.blocks=ui.blocks.filter(x=>x.id!==id);renderBlocks();touchDraft()}
+function moveBlock(id,d){const i=ui.blocks.findIndex(x=>x.id===id);if(i<0)return;const j=i+d;if(j<0||j>=ui.blocks.length)return;[ui.blocks[i],ui.blocks[j]]=[ui.blocks[j],ui.blocks[i]];renderBlocks();touchDraft()}
 
 /* ═══════════ ТАБЛИЦЫ ═══════════ */
 function splitRow(line){const out=[];let cur='';for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='\\'&&line[i+1]==='|'){cur+='|';i++}else if(ch==='|'){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(s=>s.trim())}
 function parseTableGrid(content){if(!content||!content.trim())return[];const rows=content.split('\n').filter(l=>l.trim()!=='').map(splitRow);if(!rows.length)return[];const cols=Math.max(...rows.map(r=>r.length));rows.forEach(r=>{while(r.length<cols)r.push('')});return rows}
 function serializeGrid(grid){return grid.map(r=>r.map(c=>c.replace(/\|/g,'\\|')).join(' | ')).join('\n')}
-function createTableGrid(id){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const ce=document.getElementById('tcols-'+id),re=document.getElementById('trows-'+id);const cols=Math.max(1,Math.min(12,+(ce?ce.value:3)||3));const rows=Math.max(2,Math.min(60,+(re?re.value:4)||4));const grid=Array.from({length:rows},()=>Array(cols).fill(''));b.content=serializeGrid(grid);renderBlocks()}
-function updCell(id,ri,ci,v){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const grid=parseTableGrid(b.content);if(!grid[ri])return;grid[ri][ci]=v;b.content=serializeGrid(grid)}
-function addRow(id){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const grid=parseTableGrid(b.content);if(!grid.length)return;grid.push(Array(grid[0].length).fill(''));b.content=serializeGrid(grid);renderBlocks()}
-function delRow(id){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const grid=parseTableGrid(b.content);if(grid.length<=2){toast('В таблице должны остаться шапка и хотя бы одна строка','warn');return}grid.pop();b.content=serializeGrid(grid);renderBlocks()}
-function addCol(id){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const grid=parseTableGrid(b.content);if(!grid.length)return;grid.forEach(r=>r.push(''));b.content=serializeGrid(grid);renderBlocks()}
-function delCol(id){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const grid=parseTableGrid(b.content);if(!grid.length)return;if(grid[0].length<=1){toast('Нельзя удалить последний столбец','warn');return}grid.forEach(r=>r.pop());b.content=serializeGrid(grid);renderBlocks()}
+function createTableGrid(id){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const ce=document.getElementById('tcols-'+id),re=document.getElementById('trows-'+id);const cols=Math.max(1,Math.min(12,+(ce?ce.value:3)||3));const rows=Math.max(2,Math.min(60,+(re?re.value:4)||4));const grid=Array.from({length:rows},()=>Array(cols).fill(''));b.content=serializeGrid(grid);renderBlocks();touchDraft()}
+function updCell(id,ri,ci,v){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const grid=parseTableGrid(b.content);if(!grid[ri])return;grid[ri][ci]=v;b.content=serializeGrid(grid);touchDraft()}
+function addRow(id){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const grid=parseTableGrid(b.content);if(!grid.length)return;grid.push(Array(grid[0].length).fill(''));b.content=serializeGrid(grid);renderBlocks();touchDraft()}
+function delRow(id){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const grid=parseTableGrid(b.content);if(grid.length<=2){toast('В таблице должны остаться шапка и хотя бы одна строка','warn');return}grid.pop();b.content=serializeGrid(grid);renderBlocks();touchDraft()}
+function addCol(id){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const grid=parseTableGrid(b.content);if(!grid.length)return;grid.forEach(r=>r.push(''));b.content=serializeGrid(grid);renderBlocks();touchDraft()}
+function delCol(id){const b=ui.blocks.find(x=>x.id===id);if(!b)return;const grid=parseTableGrid(b.content);if(!grid.length)return;if(grid[0].length<=1){toast('Нельзя удалить последний столбец','warn');return}grid.forEach(r=>r.pop());b.content=serializeGrid(grid);renderBlocks();touchDraft()}
 
 /* ═══════════ ИЗОБРАЖЕНИЯ ═══════════ */
 function pickImage(ev,bid){const f=ev.target.files&&ev.target.files[0];if(f)processImage(f,bid)}
 function dropImage(ev,bid){const f=ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f)processImage(f,bid)}
-function clearImage(bid){const b=ui.blocks.find(x=>x.id===bid);if(b){b.content='';b.cap='';renderBlocks()}}
-function updCap(bid,v){const b=ui.blocks.find(x=>x.id===bid);if(b)b.cap=v}
+function clearImage(bid){const b=ui.blocks.find(x=>x.id===bid);if(b){b.content='';b.cap='';renderBlocks();touchDraft()}}
+function updCap(bid,v){const b=ui.blocks.find(x=>x.id===bid);if(b)b.cap=v;touchDraft()}
 function openLightbox(src){const d=document.createElement('div');d.className='img-lightbox';d.innerHTML='<img src="'+src+'">';d.onclick=()=>d.remove();document.body.appendChild(d)}
 function processImage(file,bid){
   if(!file.type||!file.type.startsWith('image/')){toast('Это не изображение','error');return}
@@ -696,7 +731,7 @@ function processImage(file,bid){
       cv.getContext('2d').drawImage(img,0,0,w,h);
       const data=cv.toDataURL('image/jpeg',0.82);
       const b=ui.blocks.find(x=>x.id===bid);
-      if(b){b.content=data;renderBlocks();toast('Изображение добавлено (~'+Math.round(data.length/1024)+' КБ)')}
+      if(b){b.content=data;renderBlocks();touchDraft();toast('Изображение добавлено (~'+Math.round(data.length/1024)+' КБ)')}
     };
     img.onerror=()=>toast('Не удалось прочитать изображение','error');
     img.src=e.target.result;
@@ -967,22 +1002,28 @@ function renderEdView(c,bc,ha){
   bc.innerHTML=`<span onclick="goHome()">🏠</span><span class="separator">/</span>${cat?`<span onclick="openCat('${cat.id}')">${cat.icon} ${esc(cat.name)}</span><span class="separator">/</span>`:''}<span class="current">✏️ Редактирование</span>`;
   ha.innerHTML=`<button class="btn btn-secondary btn-sm" onclick="cancelEdit()">← Назад</button><button class="btn btn-success btn-sm" onclick="saveArticle()">💾 Сохранить</button>`;
   c.innerHTML=`<div class="wrap">
+    <div class="alert-banner" id="draftBanner" style="display:none"><span>📝</span><div style="flex:1"><strong>Найден несохранённый черновик</strong> от <span id="draftTime"></span>. Вернуть его или удалить?</div><div style="display:flex;gap:.4rem"><button class="btn btn-primary btn-sm" onclick="restoreDraft()">Вернуть</button><button class="btn btn-secondary btn-sm" onclick="discardDraft()">Удалить</button></div></div>
     <div class="alert-banner" id="conflictBanner" style="display:none"><span>⚠️</span><div><strong>Эту статью изменил другой пользователь</strong> пока вы редактировали. При сохранении версии объединятся по времени последней правки.</div></div>
-    <div class="editor-field"><label>Заголовок статьи <span class="hint">обязательно</span></label><input type="text" id="edTitle" class="title-input" value="${esc(a.title)}"></div>
-    <div class="editor-field"><label>Краткое описание <span class="hint">видно в списке</span></label><textarea id="edDesc" rows="2">${esc(a.description||'')}</textarea></div>
+    <div class="editor-field"><label>Заголовок статьи <span class="hint">обязательно</span></label><input type="text" id="edTitle" class="title-input" value="${esc(a.title)}" oninput="touchDraft()"></div>
+    <div class="editor-field"><label>Краткое описание <span class="hint">видно в списке</span></label><textarea id="edDesc" rows="2" oninput="touchDraft()">${esc(a.description||'')}</textarea></div>
     <div class="editor-row">
-      <div class="editor-field"><label>Статус</label><select id="edStatus"><option value="draft" ${a.status==='draft'?'selected':''}>📝 Черновик</option><option value="published" ${a.status==='published'?'selected':''}>✅ Опубликовано</option></select></div>
-      <div class="editor-field"><label>Теги <span class="hint">через запятую</span></label><input type="text" id="edTags" value="${esc((a.tags||[]).join(', '))}" placeholder="сеть, ubuntu"></div>
+      <div class="editor-field"><label>Статус</label><select id="edStatus" onchange="touchDraft()"><option value="draft" ${a.status==='draft'?'selected':''}>📝 Черновик</option><option value="published" ${a.status==='published'?'selected':''}>✅ Опубликовано</option></select></div>
+      <div class="editor-field"><label>Теги <span class="hint">через запятую</span></label><input type="text" id="edTags" value="${esc((a.tags||[]).join(', '))}" placeholder="сеть, ubuntu" oninput="touchDraft()"></div>
     </div>
-    <div class="blocks-ed"><div class="blocks-ed-head"><h3 style="font-size:1.05rem">📦 Содержимое</h3><span style="font-size:.77rem;color:var(--text2)">Блоков: ${ui.blocks.length} · Ctrl+V — вставить скриншот</span></div>
+    <div class="blocks-ed"><div class="blocks-ed-head"><h3 style="font-size:1.05rem">📦 Содержимое</h3><span style="font-size:.77rem;color:var(--text2)">Блоков: ${ui.blocks.length} · Ctrl+V — вставить скриншот · черновик сохраняется сам</span></div>
       <div id="blocksList"></div>
       <div class="add-block-menu">${Object.entries(BT).map(([k,v])=>`<div class="ab-opt" onclick="addBlock('${k}')"><span>${v.i}</span>${v.l}</div>`).join('')}</div>
     </div>
     <div style="margin-top:1.75rem;display:flex;gap:.6rem;justify-content:flex-end;padding-bottom:2.5rem"><button class="btn btn-secondary" onclick="cancelEdit()">Отмена</button><button class="btn btn-success" onclick="saveArticle()">💾 Сохранить</button></div>
   </div>`;
   renderBlocks();
+  const dr=loadDraft();
+  if(dr&&dr.artId===a.id&&dr.ts>new Date(a.updatedAt||0).getTime()){
+    const b=document.getElementById('draftBanner');
+    if(b){b.style.display='flex';document.getElementById('draftTime').textContent=new Date(dr.ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+  }
 }
-function cancelEdit(){if(ui.blocks.length&&!confirm('Отменить редактирование? Несохранённые изменения будут потеряны.'))return;ui.view='article';renderMain()}
+function cancelEdit(){if(ui.blocks.length&&!confirm('Отменить редактирование? Несохранённые изменения и черновик будут удалены.'))return;clearDraft();ui.view='article';renderMain()}
 function renderSearch(c){
   const res=doSearch();
   if(!res.length){c.innerHTML=`<div class="wrap"><h2 style="margin-bottom:1.25rem">Поиск: «${esc(ui.q)}»</h2><div class="empty-state" style="height:auto;padding:2.5rem"><div class="empty-icon">🔍</div><h3>Ничего не найдено</h3><p>Попробуйте другой запрос</p></div></div>`;return}
