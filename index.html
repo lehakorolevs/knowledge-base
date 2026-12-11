@@ -135,6 +135,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .b-img figcaption{text-align:center;color:var(--text2);font-size:.82rem;margin-top:.5rem;font-style:italic}
 .img-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:3000;display:flex;align-items:center;justify-content:center;padding:2rem;cursor:zoom-out}
 .img-lightbox img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+/* ═══ ПАНЕЛЬ ФОРМАТИРОВАНИЯ И DRAG&DROP ═══ */
+.fmt-bar{display:flex;gap:.3rem;margin-bottom:.4rem;align-items:center;flex-wrap:wrap}
+.fmt-bar button{border:1px solid var(--border);background:#fff;border-radius:4px;cursor:pointer;padding:.15rem .55rem;font-size:.8rem;line-height:1.2}
+.fmt-bar button:hover{border-color:var(--primary);transform:translateY(-1px)}
+.fmt-color{width:18px;height:18px;border-radius:50%;padding:0!important}
+.fmt-sep{width:1px;height:16px;background:var(--border);margin:0 .15rem}
+.fmt-hint{font-size:.7rem;color:var(--text2)}
+.grip{cursor:grab;color:var(--text2);padding:0 .35rem;font-size:1rem;user-select:none}
+.grip:hover{color:var(--primary)}
+.grip:active{cursor:grabbing}
+.ed-block.drag-over{outline:2px dashed var(--primary);outline-offset:2px}
 .editor-field{margin-bottom:1.25rem}
 .editor-field label{display:flex;justify-content:space-between;font-weight:600;font-size:.82rem;margin-bottom:.4rem}
 .editor-field .hint{font-weight:400;color:var(--text2);font-size:.73rem}
@@ -302,6 +313,7 @@ const FILE_NAME = 'knowledge-base.json';
 const LS_KEY = 'kb_cache_v2', LS_CFG = 'kb_config_v2', DRAFT_KEY = 'kb_draft_v1';
 const EMOJIS=['📁','🖥️','🌐','🔧','🔐','📷','🎤','💾','📋','⚙️','🐛','📖','🚀','💡','🔌','🖨️','📡','🗄️'];
 const BT={heading:{l:'Заголовок',i:'🔤'},paragraph:{l:'Текст',i:'📝'},command:{l:'Команда',i:'💻'},warning:{l:'Внимание',i:'⚠️'},info:{l:'Инфо',i:'ℹ️'},success:{l:'Совет',i:'✅'},list:{l:'Список',i:'📋'},table:{l:'Таблица',i:'📊'},image:{l:'Картинка',i:'🖼️'}};
+const COLORS={red:'#dc2626',green:'#059669',blue:'#2563eb',orange:'#d97706',purple:'#7c3aed',gray:'#6b7280'};
 
 /* ═══════════ СПРАВОЧНИК ИЗ ДОКУМЕНТА PERCo ═══════════ */
 const PERCO_PACK={categories:[
@@ -406,6 +418,7 @@ let cfg={fileId:'',poll:15};
 let db={categories:[],articles:[]};
 let ui={view:'welcome',artId:null,catId:null,q:'',blocks:[],emoji:'📁',editStart:null};
 let g={token:null,tokenClient:null,user:null,rev:null,pollTimer:null,dirty:false,pushTimer:null,refreshTimer:null,refreshResolve:null,draftTimer:null};
+let dragId=null;
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>new Date().toISOString();
@@ -424,12 +437,12 @@ function cacheLoad(){try{const r=localStorage.getItem(LS_KEY);if(r){const p=JSON
 function cfgSave(){localStorage.setItem(LS_CFG,JSON.stringify(cfg))}
 function cfgLoad(){try{const r=localStorage.getItem(LS_CFG);if(r)cfg={...cfg,...JSON.parse(r)}}catch(e){}}
 
-/* ═══════════ ЧЕРНОВИКИ (автосохранение редактора) ═══════════ */
-function draftFields(){const t=document.getElementById('edTitle'),d=document.getElementById('edDesc'),s=document.getElementById('edStatus'),tg=document.getElementById('edTags');return{title:t?t.value:'',desc:d?d.value:'',status:s?s.value:'draft',tags:tg?tg.value:''}}
-function touchDraft(){clearTimeout(g.draftTimer);g.draftTimer=setTimeout(()=>{if(ui.view!=='editor'||!ui.artId)return;try{const f=draftFields();localStorage.setItem(DRAFT_KEY,JSON.stringify({artId:ui.artId,ts:Date.now(),title:f.title,desc:f.desc,status:f.status,tags:f.tags,blocks:ui.blocks}))}catch(e){}},700)}
+/* ═══════════ ЧЕРНОВИКИ ═══════════ */
+function draftFields(){const t=document.getElementById('edTitle'),d=document.getElementById('edDesc'),s=document.getElementById('edStatus'),tg=document.getElementById('edTags'),ct=document.getElementById('edCategory');return{title:t?t.value:'',desc:d?d.value:'',status:s?s.value:'draft',tags:tg?tg.value:'',cat:ct?ct.value:''}}
+function touchDraft(){clearTimeout(g.draftTimer);g.draftTimer=setTimeout(()=>{if(ui.view!=='editor'||!ui.artId)return;try{const f=draftFields();localStorage.setItem(DRAFT_KEY,JSON.stringify({artId:ui.artId,ts:Date.now(),title:f.title,desc:f.desc,status:f.status,tags:f.tags,cat:f.cat,blocks:ui.blocks}))}catch(e){}},700)}
 function loadDraft(){try{const r=localStorage.getItem(DRAFT_KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function clearDraft(){localStorage.removeItem(DRAFT_KEY)}
-function restoreDraft(){const d=loadDraft();if(!d)return;ui.blocks=d.blocks||[];const set=(id,v)=>{const el=document.getElementById(id);if(el!=null)el.value=v};set('edTitle',d.title);set('edDesc',d.desc);set('edStatus',d.status);set('edTags',d.tags);renderBlocks();const b=document.getElementById('draftBanner');if(b)b.style.display='none';toast('Черновик восстановлен')}
+function restoreDraft(){const d=loadDraft();if(!d)return;ui.blocks=d.blocks||[];const set=(id,v)=>{const el=document.getElementById(id);if(el!=null)el.value=v};set('edTitle',d.title);set('edDesc',d.desc);set('edStatus',d.status);set('edTags',d.tags);set('edCategory',d.cat);renderBlocks();const b=document.getElementById('draftBanner');if(b)b.style.display='none';toast('Черновик восстановлен')}
 function discardDraft(){clearDraft();const b=document.getElementById('draftBanner');if(b)b.style.display='none';toast('Черновик удалён','warn')}
 
 /* ═══════════ АВТОРИЗАЦИЯ + АВТОПРОДЛЕНИЕ СЕССИИ ═══════════ */
@@ -497,7 +510,7 @@ async function onSignedIn(){
   startPolling();
 }
 
-/* ═══════════ GOOGLE DRIVE (с повтором при 401) ═══════════ */
+/* ═══════════ GOOGLE DRIVE ═══════════ */
 async function driveReq(url,opts={},retried=false){
   const r=await fetch(url,{...opts,headers:{Authorization:'Bearer '+g.token,...(opts.headers||{})}});
   if(r.status===401&&!retried){
@@ -690,17 +703,61 @@ function saveArticle(){
   a.description=document.getElementById('edDesc').value.trim();
   a.status=document.getElementById('edStatus').value;
   a.tags=document.getElementById('edTags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const catSel=document.getElementById('edCategory');
+  if(catSel&&catSel.value)a.categoryId=catSel.value;
   a.blocks=ui.blocks.filter(b=>b.type==='table'?true:(b.content||'').trim());
   a.updatedAt=now();a.editor=g.user?.email;
   clearDraft();
   ui.view='article';renderSidebar();renderMain();markDirty();toast('Статья сохранена — отправляется коллегам');
 }
 
-/* ═══════════ БЛОКИ ═══════════ */
+/* ═══════════ БЛОКИ + DRAG&DROP ═══════════ */
 function addBlock(type){ui.blocks.push({id:uid(),type,content:''});renderBlocks();touchDraft();setTimeout(()=>{const ts=document.querySelectorAll('.ed-block textarea');const l=ts[ts.length-1];if(l){l.focus();l.scrollIntoView({behavior:'smooth',block:'center'})}},50)}
 function updBlock(id,v){const b=ui.blocks.find(x=>x.id===id);if(b)b.content=v;touchDraft()}
 function delBlock(id){ui.blocks=ui.blocks.filter(x=>x.id!==id);renderBlocks();touchDraft()}
 function moveBlock(id,d){const i=ui.blocks.findIndex(x=>x.id===id);if(i<0)return;const j=i+d;if(j<0||j>=ui.blocks.length)return;[ui.blocks[i],ui.blocks[j]]=[ui.blocks[j],ui.blocks[i]];renderBlocks();touchDraft()}
+function gripDown(ev){const bl=ev.currentTarget.closest('.ed-block');if(bl)bl.setAttribute('draggable','true')}
+function gripUp(ev){const bl=ev.currentTarget.closest('.ed-block');if(bl)bl.setAttribute('draggable','false')}
+function blockDragStart(ev,id){dragId=id;ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',id)}catch(e){}}
+function blockDragOver(ev){ev.preventDefault();ev.dataTransfer.dropEffect='move';ev.currentTarget.classList.add('drag-over')}
+function blockDragLeave(ev){ev.currentTarget.classList.remove('drag-over')}
+function blockDrop(ev,targetId){ev.preventDefault();ev.currentTarget.classList.remove('drag-over');if(!dragId||dragId===targetId)return;const from=ui.blocks.findIndex(b=>b.id===dragId);const to=ui.blocks.findIndex(b=>b.id===targetId);if(from<0||to<0)return;const[m]=ui.blocks.splice(from,1);ui.blocks.splice(to,0,m);dragId=null;renderBlocks();touchDraft();toast('Блок перемещён')}
+function blockDragEnd(){dragId=null;document.querySelectorAll('.ed-block').forEach(e=>{e.classList.remove('drag-over');e.setAttribute('draggable','false')})}
+
+/* ═══════════ ФОРМАТИРОВАНИЕ ТЕКСТА ═══════════ */
+function applyInline(s){
+  s=s.replace(/\{(red|green|blue|orange|purple|gray):([^{}]+)\}/g,(m,c,txt)=>'<span style="color:'+COLORS[c]+'">'+txt+'</span>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>');
+  s=s.replace(/==([^=\n]+)==/g,'<mark>$1</mark>');
+  return s;
+}
+const inlineFmt=t=>applyInline(esc(t));
+function fmtSel(bid,kind){
+  const ta=document.getElementById('ta-'+bid);if(!ta)return;
+  const b=ui.blocks.find(x=>x.id===bid);if(!b)return;
+  const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;
+  const sel=v.slice(s,e)||'текст';
+  let wrapped;
+  if(kind==='bold')wrapped='**'+sel+'**';
+  else if(kind==='italic')wrapped='*'+sel+'*';
+  else if(kind==='mark')wrapped='=='+sel+'==';
+  else wrapped='{'+kind+':'+sel+'}';
+  ta.value=v.slice(0,s)+wrapped+v.slice(e);
+  b.content=ta.value;
+  ta.focus();ta.selectionStart=s;ta.selectionEnd=s+wrapped.length;
+  touchDraft();
+}
+function fmtBar(id){
+  return `<div class="fmt-bar">
+    <button type="button" onclick="fmtSel('${id}','bold')" title="Жирный: выделите текст и нажмите"><b>Ж</b></button>
+    <button type="button" onclick="fmtSel('${id}','italic')" title="Курсив"><i>К</i></button>
+    <button type="button" onclick="fmtSel('${id}','mark')" title="Жёлтый маркер">🖍</button>
+    <span class="fmt-sep"></span>
+    ${Object.keys(COLORS).map(c=>`<button type="button" class="fmt-color" style="background:${COLORS[c]}" onclick="fmtSel('${id}','${c}')" title="Цвет текста"></button>`).join('')}
+    <span class="fmt-hint">выделите текст → нажмите кнопку</span>
+  </div>`;
+}
 
 /* ═══════════ ТАБЛИЦЫ ═══════════ */
 function splitRow(line){const out=[];let cur='';for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='\\'&&line[i+1]==='|'){cur+='|';i++}else if(ch==='|'){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(s=>s.trim())}
@@ -761,8 +818,8 @@ document.addEventListener('paste',ev=>{
 function renderBlocks(){
   const c=document.getElementById('blocksList');if(!c)return;
   if(!ui.blocks.length){c.innerHTML='<div style="text-align:center;padding:1.75rem;color:var(--text2);background:var(--bg);border-radius:8px;border:2px dashed var(--border)"><div style="font-size:1.75rem;margin-bottom:.4rem">📭</div>Добавьте первый блок ниже</div>';return}
-  c.innerHTML=ui.blocks.map((b,i)=>`<div class="ed-block">
-    <div class="ed-block-head"><span class="bt-badge ${b.type}">${BT[b.type].i} ${BT[b.type].l}</span>
+  c.innerHTML=ui.blocks.map((b,i)=>`<div class="ed-block" draggable="false" ondragstart="blockDragStart(event,'${b.id}')" ondragover="blockDragOver(event)" ondragleave="blockDragLeave(event)" ondrop="blockDrop(event,'${b.id}')" ondragend="blockDragEnd()">
+    <div class="ed-block-head"><span class="grip" title="Зажмите и перетащите блок" onmousedown="gripDown(event)" onmouseup="gripUp(event)">⠿</span><span class="bt-badge ${b.type}">${BT[b.type].i} ${BT[b.type].l}</span>
     <div class="b-ctrl">
       <button onclick="moveBlock('${b.id}',-1)" ${i===0?'disabled style="opacity:.3"':''}>↑</button>
       <button onclick="moveBlock('${b.id}',1)" ${i===ui.blocks.length-1?'disabled style="opacity:.3"':''}>↓</button>
@@ -815,8 +872,9 @@ function blockEditorBody(b){
         <button class="btn btn-danger btn-sm" onclick="clearImage('${b.id}')">🗑️ Убрать</button>
       </div></div>`;
   }
+  const FMTABLE=['paragraph','heading','list','warning','info','success'].includes(b.type);
   const ph={heading:'Текст заголовка…',paragraph:'Введите текст…',command:'sudo apt update\nsudo apt install …',warning:'Текст предупреждения…',info:'Полезная информация…',success:'Совет…',list:'Первый пункт\nВторой пункт'}[b.type]||'';
-  return `<textarea class="${b.type==='command'?'code':''}" placeholder="${ph}" oninput="updBlock('${b.id}',this.value)">${esc(b.content)}</textarea>`;
+  return `${FMTABLE?fmtBar(b.id):''}<textarea id="ta-${b.id}" class="${b.type==='command'?'code':''}" placeholder="${ph}" oninput="updBlock('${b.id}',this.value)">${esc(b.content)}</textarea>`;
 }
 
 /* ═══════════ ПОИСК ═══════════ */
@@ -969,7 +1027,7 @@ function renderArtView(c,bc,ha){
     <div class="art-meta">${(a.tags||[]).length?`<div>${a.tags.map(t=>`<span class="tag">🏷️ ${esc(t)}</span>`).join(' ')}</div>`:''}<span>🕐 ${fmt(a.updatedAt)}</span>${a.editor?`<span>👤 ${esc(a.editor)}</span>`:''}</div>
   </div>${(a.blocks||[]).length?a.blocks.map(blockView).join(''):'<div class="empty-state" style="height:auto;padding:2.5rem"><div class="empty-icon">📭</div><p>Статья пустая. Нажмите «Редактировать».</p></div>'}</div>`;
 }
-function cellFmt(t){return esc(t).replace(/`([^`]+)`/g,'<code>$1</code>')}
+function cellFmt(t){return applyInline(esc(t).replace(/`([^`]+)`/g,'<code>$1</code>'))}
 function tableHtml(content){
   const rows=parseTableGrid(content).filter(r=>r.some(cc=>cc!==''));
   if(!rows.length)return'';
@@ -979,13 +1037,13 @@ function tableHtml(content){
 function blockView(b){
   const t=esc(b.content);
   switch(b.type){
-    case'heading':return `<div class="block"><h2 class="b-heading">${t}</h2></div>`;
-    case'paragraph':return `<div class="block"><div class="b-para">${t}</div></div>`;
+    case'heading':return `<div class="block"><h2 class="b-heading">${inlineFmt(b.content)}</h2></div>`;
+    case'paragraph':return `<div class="block"><div class="b-para">${inlineFmt(b.content)}</div></div>`;
     case'command':return `<div class="block b-cmd"><div class="cmd-head"><span class="cmd-label">💻 Терминал</span><button class="copy-btn" onclick="copyCmd(this,'${b.id}')">📋 Копировать</button></div><pre><code data-b="${b.id}">${t}</code></pre></div>`;
-    case'warning':return `<div class="block b-warn"><span>⚠️</span><div class="alert-c">${t}</div></div>`;
-    case'info':return `<div class="block b-info"><span>ℹ️</span><div class="alert-c">${t}</div></div>`;
-    case'success':return `<div class="block b-ok"><span>✅</span><div class="alert-c">${t}</div></div>`;
-    case'list':return `<div class="block b-list"><ul>${b.content.split('\n').filter(l=>l.trim()).map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`;
+    case'warning':return `<div class="block b-warn"><span>⚠️</span><div class="alert-c">${inlineFmt(b.content)}</div></div>`;
+    case'info':return `<div class="block b-info"><span>ℹ️</span><div class="alert-c">${inlineFmt(b.content)}</div></div>`;
+    case'success':return `<div class="block b-ok"><span>✅</span><div class="alert-c">${inlineFmt(b.content)}</div></div>`;
+    case'list':return `<div class="block b-list"><ul>${b.content.split('\n').filter(l=>l.trim()).map(l=>`<li>${inlineFmt(l)}</li>`).join('')}</ul></div>`;
     case'table':return `<div class="block b-table">${tableHtml(b.content)}</div>`;
     case'image':return b.content?`<div class="block b-img"><figure><img src="${b.content}" onclick="openLightbox(this.src)" alt="">${b.cap?`<figcaption>${esc(b.cap)}</figcaption>`:''}</figure></div>`:'';
     default:return'';
@@ -1005,12 +1063,13 @@ function renderEdView(c,bc,ha){
     <div class="alert-banner" id="draftBanner" style="display:none"><span>📝</span><div style="flex:1"><strong>Найден несохранённый черновик</strong> от <span id="draftTime"></span>. Вернуть его или удалить?</div><div style="display:flex;gap:.4rem"><button class="btn btn-primary btn-sm" onclick="restoreDraft()">Вернуть</button><button class="btn btn-secondary btn-sm" onclick="discardDraft()">Удалить</button></div></div>
     <div class="alert-banner" id="conflictBanner" style="display:none"><span>⚠️</span><div><strong>Эту статью изменил другой пользователь</strong> пока вы редактировали. При сохранении версии объединятся по времени последней правки.</div></div>
     <div class="editor-field"><label>Заголовок статьи <span class="hint">обязательно</span></label><input type="text" id="edTitle" class="title-input" value="${esc(a.title)}" oninput="touchDraft()"></div>
+    <div class="editor-field"><label>Категория (раздел) <span class="hint">здесь можно перенести статью в другой раздел</span></label><select id="edCategory" onchange="touchDraft()">${cats().map(cc=>`<option value="${cc.id}" ${cc.id===a.categoryId?'selected':''}>${cc.icon||'📁'} ${esc(cc.name)}</option>`).join('')}</select></div>
     <div class="editor-field"><label>Краткое описание <span class="hint">видно в списке</span></label><textarea id="edDesc" rows="2" oninput="touchDraft()">${esc(a.description||'')}</textarea></div>
     <div class="editor-row">
       <div class="editor-field"><label>Статус</label><select id="edStatus" onchange="touchDraft()"><option value="draft" ${a.status==='draft'?'selected':''}>📝 Черновик</option><option value="published" ${a.status==='published'?'selected':''}>✅ Опубликовано</option></select></div>
       <div class="editor-field"><label>Теги <span class="hint">через запятую</span></label><input type="text" id="edTags" value="${esc((a.tags||[]).join(', '))}" placeholder="сеть, ubuntu" oninput="touchDraft()"></div>
     </div>
-    <div class="blocks-ed"><div class="blocks-ed-head"><h3 style="font-size:1.05rem">📦 Содержимое</h3><span style="font-size:.77rem;color:var(--text2)">Блоков: ${ui.blocks.length} · Ctrl+V — вставить скриншот · черновик сохраняется сам</span></div>
+    <div class="blocks-ed"><div class="blocks-ed-head"><h3 style="font-size:1.05rem">📦 Содержимое</h3><span style="font-size:.77rem;color:var(--text2)">Блоков: ${ui.blocks.length} · ⠿ тяните за ручку · Ctrl+V — скриншот · черновик сам сохраняется</span></div>
       <div id="blocksList"></div>
       <div class="add-block-menu">${Object.entries(BT).map(([k,v])=>`<div class="ab-opt" onclick="addBlock('${k}')"><span>${v.i}</span>${v.l}</div>`).join('')}</div>
     </div>
