@@ -302,7 +302,7 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 </div></div>
 
 <script>
-/* ═══════════ ВСТАВЬТЕ СЮДА WEB APP URL ИЗ APPS SCRIPT (шаг 1) ═══════════ */
+/* ═══════════ ВСТАВЬТЕ СЮДА WEB APP URL ИЗ APPS SCRIPT (оканчивается на /exec) ═══════════ */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwsJcIg8wcI5IJRaXjHQf-Mu9pfg5hHSuNk13PEfbJcRw5PUzJBrlLIqYGoiy1Tc_h1/exec';
 
 const LS_KEY = 'kb_cache_v2', LS_CFG = 'kb_config_v2', DRAFT_KEY = 'kb_draft_v1';
@@ -441,6 +441,7 @@ function discardDraft(){clearDraft();const b=document.getElementById('draftBanne
 
 /* ═══════════ ВХОД ПО УЧЁТНЫМ ЗАПИСЯМ + API ═══════════ */
 function showLogin(){
+  clearInterval(g.pollTimer);
   document.getElementById('app').style.display='none';
   document.getElementById('loginScreen').style.display='flex';
   const e=document.getElementById('loginError');if(e)e.style.display='none';
@@ -455,6 +456,7 @@ async function doLogin(){
     const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'login',login,pass})});
     const j=await r.json();
     if(j.error){err.textContent=j.error==='WRONG_LOGIN'?'Неверный логин или пароль':'Ошибка: '+j.error;err.style.display='block';return}
+    if(!j.token){err.textContent='Сервер не выдал токен: убедитесь, что в Apps Script сделан Deploy → New version';err.style.display='block';return}
     g.token=j.token;g.user=j.user;
     sessionStorage.setItem('kb_token',g.token);
     sessionStorage.setItem('kb_user',JSON.stringify(g.user));
@@ -465,7 +467,7 @@ async function doLogin(){
 async function api(action,extra){
   const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({action,token:g.token},extra||{}))});
   const j=await r.json();
-  if(j.error==='SESSION_EXPIRED'){sessionStorage.removeItem('kb_token');sessionStorage.removeItem('kb_user');toast('Сессия истекла — войдите снова','error');setTimeout(showLogin,800);throw new Error('SESSION_EXPIRED')}
+  if(j.error==='SESSION_EXPIRED'){sessionStorage.removeItem('kb_token');sessionStorage.removeItem('kb_user');clearInterval(g.pollTimer);g.token=null;toast('Сессия истекла — войдите снова','error');setTimeout(showLogin,800);throw new Error('SESSION_EXPIRED')}
   if(j.error)throw new Error(j.error);
   return j;
 }
@@ -519,7 +521,7 @@ async function delUser(login){
 async function resetPass(login){
   const p=prompt('Новый пароль для '+login+':');
   if(!p||p.length<4){if(p!==null)toast('Пароль от 4 символов','error');return}
-  try{await api('userPass',{login,pass:p});toast('Пароль обновлён')}catch(e){toast(e.message,'error')}
+  try{await api('userPass',{login,pass:p});toast('Пароль обновлён. Пользователю нужно войти заново')}catch(e){toast(e.message,'error')}
 }
 
 /* ═══════════ СИНХРОНИЗАЦИЯ ═══════════ */
@@ -1076,8 +1078,8 @@ window.addEventListener('beforeunload',e=>{if(ui.view==='editor'||g.dirty){e.pre
 cfgLoad();cacheLoad();
 (function(){
   const st=sessionStorage.getItem('kb_token'),su=sessionStorage.getItem('kb_user');
-  if(st&&su){g.token=st;try{g.user=JSON.parse(su)}catch(e){g.user={login:'user'}};enterApp()}
-  else showLogin();
+  if(st&&su&&/^[^.]+\.\d+\.[0-9a-f]+$/.test(st)){g.token=st;try{g.user=JSON.parse(su)}catch(e){g.user={login:'user'}};enterApp()}
+  else{sessionStorage.removeItem('kb_token');sessionStorage.removeItem('kb_user');showLogin()}
 })();
 </script>
 </body>
