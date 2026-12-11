@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>База знаний — Командная документация</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://apis.google.com/js/api.js" async defer></script>
 <style>
 :root{--primary:#4f46e5;--primary-hover:#4338ca;--primary-light:#eef2ff;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--info:#3b82f6;--text:#1f2937;--text2:#6b7280;--border:#e5e7eb;--bg:#f9fafb;--card:#fff;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,.1);--shadow-lg:0 10px 25px rgba(0,0,0,.15)}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -135,7 +133,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .b-img figcaption{text-align:center;color:var(--text2);font-size:.82rem;margin-top:.5rem;font-style:italic}
 .img-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:3000;display:flex;align-items:center;justify-content:center;padding:2rem;cursor:zoom-out}
 .img-lightbox img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-/* ═══ ПАНЕЛЬ ФОРМАТИРОВАНИЯ И DRAG&DROP ═══ */
 .fmt-bar{display:flex;gap:.3rem;margin-bottom:.4rem;align-items:center;flex-wrap:wrap}
 .fmt-bar button{border:1px solid var(--border);background:#fff;border-radius:4px;cursor:pointer;padding:.15rem .55rem;font-size:.8rem;line-height:1.2}
 .fmt-bar button:hover{border-color:var(--primary);transform:translateY(-1px)}
@@ -201,11 +198,10 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 .toast.success{background:var(--success)}.toast.error{background:var(--danger)}.toast.warn{background:var(--warning)}
 .alert-banner{padding:.85rem 1.1rem;border-radius:var(--radius);margin-bottom:1.25rem;border-left:4px solid var(--warning);background:#fef3c7;font-size:.875rem;display:flex;gap:.6rem;align-items:flex-start;flex-wrap:wrap}
 .login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;text-align:center;padding:2rem;background:linear-gradient(135deg,#eef2ff,#faf5ff)}
-.login-card{background:#fff;padding:2.5rem;border-radius:16px;box-shadow:var(--shadow-lg);max-width:480px;width:100%}
+.login-card{background:#fff;padding:2.5rem;border-radius:16px;box-shadow:var(--shadow-lg);max-width:420px;width:100%}
 .login-card h1{font-size:1.6rem;margin-bottom:.5rem}
 .login-card p{color:var(--text2);margin-bottom:1.5rem;font-size:.9rem}
-.gbtn{display:inline-flex;align-items:center;gap:.7rem;padding:.75rem 1.5rem;background:#fff;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;font-size:.95rem;font-weight:600;box-shadow:var(--shadow)}
-.gbtn:hover{box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.login-card .editor-field{text-align:left}
 .setup-note{background:var(--bg);border-radius:var(--radius);padding:.85rem;font-size:.78rem;color:var(--text2);text-align:left;margin-top:1.25rem;line-height:1.6}
 .setup-note code{background:#e5e7eb;padding:.1rem .3rem;border-radius:3px;font-size:.9em}
 @media(max-width:768px){.sidebar{position:absolute;z-index:100;height:100%;transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.main-body{padding:1rem}.editor-row{grid-template-columns:1fr}.art-title{font-size:1.5rem}.menu-toggle{display:inline-flex!important}}
@@ -218,14 +214,12 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
   <div class="login-card">
     <div style="font-size:3rem;margin-bottom:.5rem">📚</div>
     <h1>База знаний команды</h1>
-    <p>Войдите через Google, чтобы получить доступ к общей документации</p>
-    <button class="gbtn" onclick="signIn()">
-      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-      Войти через Google
-    </button>
-    <div class="setup-note">
-      <strong>⚙️ Проверьте:</strong> сайт открыт по <code>https://</code>, ваш email добавлен в Test users в Google Cloud, домен добавлен в Authorized JavaScript origins.
-    </div>
+    <p>Войдите по учётной записи, которую выдал администратор</p>
+    <div class="editor-field"><label>Логин</label><input id="loginLogin" autocomplete="username" placeholder="ivan"></div>
+    <div class="editor-field"><label>Пароль</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••" onkeypress="if(event.key==='Enter')doLogin()"></div>
+    <div id="loginError" style="color:var(--danger);font-size:.85rem;margin-bottom:.75rem;display:none;text-align:left"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">🔑 Войти</button>
+    <div class="setup-note">Первый вход администратора: <code>admin</code> / <code>admin123!</code><br>Сразу смените пароль и создайте учётные записи коллегам: ⚙️ → 👥 Пользователи.</div>
   </div>
 </div>
 
@@ -274,42 +268,43 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 </div></div>
 
 <div class="modal" id="setModal"><div class="modal-c">
-  <div class="modal-h"><h3>⚙️ Настройки синхронизации</h3><button class="modal-x" onclick="closeModal('setModal')">&times;</button></div>
-  <div class="editor-field">
-    <label>ID файла базы на Google Drive <span class="hint">общий для всей команды</span></label>
-    <input type="text" id="fileIdInput" placeholder="1AbCdEf...">
-    <div style="font-size:.75rem;color:var(--text2);margin-top:.4rem">Первый пользователь создаёт файл и делится этим ID с коллегами</div>
-  </div>
-  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
-    <button class="btn btn-primary btn-sm" onclick="createSharedFile()">🆕 Создать новую базу</button>
-    <button class="btn btn-secondary btn-sm" onclick="findSharedFile()">🔍 Найти существующую</button>
-  </div>
+  <div class="modal-h"><h3>⚙️ Настройки</h3><button class="modal-x" onclick="closeModal('setModal')">&times;</button></div>
   <div class="editor-field">
     <label>Интервал синхронизации (секунды)</label>
     <select id="pollInterval"><option value="10">10 сек</option><option value="15" selected>15 сек</option><option value="30">30 сек</option><option value="60">60 сек</option></select>
+  </div>
+  <div class="editor-field">
+    <label>Учётные записи <span class="hint">только для администратора</span></label>
+    <button class="btn btn-secondary btn-sm" id="usersBtn" onclick="openUsers()" style="display:none">👥 Пользователи и пароли</button>
+    <div style="font-size:.75rem;color:var(--text2);margin-top:.4rem">Создавайте логины и пароли коллегам — Google-аккаунты не нужны</div>
   </div>
   <div class="editor-field">
     <label>Справочник</label>
     <button class="btn btn-secondary btn-sm" onclick="loadPercoPack()">📥 Добавить инструкцию «Первичная настройка ПО»</button>
     <div style="font-size:.75rem;color:var(--text2);margin-top:.4rem">Зальёт категории и статьи из документа PERCo в общую базу (повторно не дублирует)</div>
   </div>
-  <div id="shareBlock" style="display:none" class="setup-note">
-    <strong>📤 Как дать доступ коллегам:</strong><br>
-    1. Откройте <a href="https://drive.google.com" target="_blank">Google Drive</a><br>
-    2. Найдите файл <code>knowledge-base.json</code><br>
-    3. Правый клик → Поделиться → добавьте email коллег (роль <strong>Редактор</strong>)<br>
-    4. Отправьте им ID файла (кнопка ниже)<br>
-    <button class="btn btn-secondary btn-sm" style="margin-top:.5rem" onclick="copyFileId()">📋 Копировать ID файла</button>
-  </div>
   <div class="modal-f"><button class="btn btn-secondary" onclick="closeModal('setModal')">Закрыть</button><button class="btn btn-primary" onclick="applySettings()">💾 Применить</button></div>
 </div></div>
 
-<script>
-/* ═══════════ ВАШ CLIENT ID УЖЕ ВСТАВЛЕН ═══════════ */
-const GOOGLE_CLIENT_ID = '52537077192-jti96ndcn4803n6kfbqdm9ogb3v3fr29.apps.googleusercontent.com';
+<div class="modal" id="usersModal"><div class="modal-c">
+  <div class="modal-h"><h3>👥 Учётные записи</h3><button class="modal-x" onclick="closeModal('usersModal')">&times;</button></div>
+  <div id="usersList" style="margin-bottom:1rem"></div>
+  <div class="editor-field"><label>Новый пользователь</label></div>
+  <div class="editor-row">
+    <div class="editor-field"><label>Логин</label><input id="nuLogin" placeholder="ivan"></div>
+    <div class="editor-field"><label>Имя (для отображения)</label><input id="nuName" placeholder="Иван Петров"></div>
+  </div>
+  <div class="editor-row">
+    <div class="editor-field"><label>Пароль</label><input id="nuPass" placeholder="минимум 4 символа"></div>
+    <div class="editor-field"><label>Роль</label><select id="nuRole"><option value="user">Пользователь</option><option value="admin">Администратор</option></select></div>
+  </div>
+  <div class="modal-f"><button class="btn btn-secondary" onclick="closeModal('usersModal')">Закрыть</button><button class="btn btn-primary" onclick="addUser()">➕ Создать</button></div>
+</div></div>
 
-const SCOPES = 'https://www.googleapis.com/auth/drive openid email profile';
-const FILE_NAME = 'knowledge-base.json';
+<script>
+/* ═══════════ ВСТАВЬТЕ СЮДА WEB APP URL ИЗ APPS SCRIPT (шаг 1) ═══════════ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwsJcIg8wcI5IJRaXjHQf-Mu9pfg5hHSuNk13PEfbJcRw5PUzJBrlLIqYGoiy1Tc_h1/exec';
+
 const LS_KEY = 'kb_cache_v2', LS_CFG = 'kb_config_v2', DRAFT_KEY = 'kb_draft_v1';
 const EMOJIS=['📁','🖥️','🌐','🔧','🔐','📷','🎤','💾','📋','⚙️','🐛','📖','🚀','💡','🔌','🖨️','📡','🗄️'];
 const BT={heading:{l:'Заголовок',i:'🔤'},paragraph:{l:'Текст',i:'📝'},command:{l:'Команда',i:'💻'},warning:{l:'Внимание',i:'⚠️'},info:{l:'Инфо',i:'ℹ️'},success:{l:'Совет',i:'✅'},list:{l:'Список',i:'📋'},table:{l:'Таблица',i:'📊'},image:{l:'Картинка',i:'🖼️'}};
@@ -414,10 +409,10 @@ articles:[
  {type:'paragraph',content:'Чтение логов со стойки: режим разработчика в браузере (F12), вкладки Console/Network.'}]}
 ]};
 
-let cfg={fileId:'',poll:15};
+let cfg={poll:15};
 let db={categories:[],articles:[]};
 let ui={view:'welcome',artId:null,catId:null,q:'',blocks:[],emoji:'📁',editStart:null};
-let g={token:null,tokenClient:null,user:null,rev:null,pollTimer:null,dirty:false,pushTimer:null,refreshTimer:null,refreshResolve:null,draftTimer:null};
+let g={token:null,user:null,pollTimer:null,dirty:false,pushTimer:null,draftTimer:null};
 let dragId=null;
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -428,11 +423,10 @@ const fmt=iso=>iso?new Date(iso).toLocaleString('ru-RU',{day:'2-digit',month:'2-
 const cats=()=>db.categories.filter(c=>!c.deleted);
 const arts=()=>db.articles.filter(a=>!a.deleted);
 const artsOf=id=>arts().filter(a=>a.categoryId===id);
-const once=f=>{let c=false;return(...a)=>{if(!c){c=true;f(...a)}}};
 function toast(msg,type='success'){const t=document.createElement('div');t.className='toast '+type;t.innerHTML=(type==='success'?'✅':type==='error'?'❌':type==='warn'?'⚠️':'ℹ️')+' '+esc(msg);document.body.appendChild(t);setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(()=>t.remove(),300)},3000)}
 function setSync(state,text){const d=document.getElementById('syncDot'),t=document.getElementById('syncText');d.className='sync-dot '+state;t.textContent=text}
 
-function cacheSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(db))}catch(e){console.warn('Локальный кэш пропущен (много изображений) — данные в безопасности на Drive')}}
+function cacheSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(db))}catch(e){console.warn('Локальный кэш пропущен (много изображений) — данные в безопасности на сервере')}}
 function cacheLoad(){try{const r=localStorage.getItem(LS_KEY);if(r){const p=JSON.parse(r);db.categories=p.categories||[];db.articles=p.articles||[]}}catch(e){}}
 function cfgSave(){localStorage.setItem(LS_CFG,JSON.stringify(cfg))}
 function cfgLoad(){try{const r=localStorage.getItem(LS_CFG);if(r)cfg={...cfg,...JSON.parse(r)}}catch(e){}}
@@ -445,128 +439,90 @@ function clearDraft(){localStorage.removeItem(DRAFT_KEY)}
 function restoreDraft(){const d=loadDraft();if(!d)return;ui.blocks=d.blocks||[];const set=(id,v)=>{const el=document.getElementById(id);if(el!=null)el.value=v};set('edTitle',d.title);set('edDesc',d.desc);set('edStatus',d.status);set('edTags',d.tags);set('edCategory',d.cat);renderBlocks();const b=document.getElementById('draftBanner');if(b)b.style.display='none';toast('Черновик восстановлен')}
 function discardDraft(){clearDraft();const b=document.getElementById('draftBanner');if(b)b.style.display='none';toast('Черновик удалён','warn')}
 
-/* ═══════════ АВТОРИЗАЦИЯ + АВТОПРОДЛЕНИЕ СЕССИИ ═══════════ */
-function scheduleRefresh(){
-  clearTimeout(g.refreshTimer);
-  const exp=+sessionStorage.getItem('kb_token_exp')||0;
-  const delay=Math.max(60000,exp-Date.now()-5*60000);
-  g.refreshTimer=setTimeout(()=>{silentRefresh()},delay);
-}
-function silentRefresh(){
-  return new Promise(res=>{
-    if(!g.tokenClient){res(false);return}
-    g.refreshResolve=once(res);
-    try{g.tokenClient.requestAccessToken({prompt:'none'})}catch(e){if(g.refreshResolve){g.refreshResolve=null;res(false)}}
-    setTimeout(()=>{if(g.refreshResolve){const f=g.refreshResolve;g.refreshResolve=null;f(false)}},9000);
-  });
-}
-function initAuth(){
-  const wait=setInterval(()=>{
-    if(window.google&&window.google.accounts){
-      clearInterval(wait);
-      g.tokenClient=google.accounts.oauth2.initTokenClient({
-        client_id:GOOGLE_CLIENT_ID,scope:SCOPES,
-        callback:r=>{
-          if(r.error){
-            if(g.refreshResolve){const f=g.refreshResolve;g.refreshResolve=null;f(false)}
-            else toast('Ошибка авторизации: '+r.error,'error');
-            return;
-          }
-          g.token=r.access_token;
-          sessionStorage.setItem('kb_token',g.token);
-          sessionStorage.setItem('kb_token_exp',Date.now()+(r.expires_in*1000-60000));
-          scheduleRefresh();
-          if(g.refreshResolve){const f=g.refreshResolve;g.refreshResolve=null;f(true)}
-          else onSignedIn();
-        }
-      });
-      const saved=sessionStorage.getItem('kb_token'),exp=sessionStorage.getItem('kb_token_exp');
-      if(saved&&exp&&Date.now()<+exp){g.token=saved;scheduleRefresh();onSignedIn()}
-    }
-  },200);
-  const waitGapi=setInterval(()=>{if(window.gapi){clearInterval(waitGapi);gapi.load('client',async()=>{await gapi.client.init({});gapi.client.load('https://www.googleapis.com/discovery/v1/apis/drive/v3/rest')})}},200);
-}
-function signIn(){if(!g.tokenClient){toast('Client ID ещё грузится, подождите секунду','warn');return}g.tokenClient.requestAccessToken()}
-function signOut(){
-  if(g.token)google.accounts.oauth2.revoke(g.token);
-  sessionStorage.removeItem('kb_token');sessionStorage.removeItem('kb_token_exp');
-  clearTimeout(g.refreshTimer);
-  g.token=null;clearInterval(g.pollTimer);
+/* ═══════════ ВХОД ПО УЧЁТНЫМ ЗАПИСЯМ + API ═══════════ */
+function showLogin(){
   document.getElementById('app').style.display='none';
   document.getElementById('loginScreen').style.display='flex';
+  const e=document.getElementById('loginError');if(e)e.style.display='none';
 }
-async function onSignedIn(){
+async function doLogin(){
+  const login=document.getElementById('loginLogin').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginError');
+  if(!login||!pass){err.textContent='Введите логин и пароль';err.style.display='block';return}
+  err.style.display='none';
+  try{
+    const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'login',login,pass})});
+    const j=await r.json();
+    if(j.error){err.textContent=j.error==='WRONG_LOGIN'?'Неверный логин или пароль':'Ошибка: '+j.error;err.style.display='block';return}
+    g.token=j.token;g.user=j.user;
+    sessionStorage.setItem('kb_token',g.token);
+    sessionStorage.setItem('kb_user',JSON.stringify(g.user));
+    document.getElementById('loginPass').value='';
+    enterApp();
+  }catch(e){err.textContent='Нет связи с сервером: '+e.message;err.style.display='block'}
+}
+async function api(action,extra){
+  const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({action,token:g.token},extra||{}))});
+  const j=await r.json();
+  if(j.error==='SESSION_EXPIRED'){sessionStorage.removeItem('kb_token');sessionStorage.removeItem('kb_user');toast('Сессия истекла — войдите снова','error');setTimeout(showLogin,800);throw new Error('SESSION_EXPIRED')}
+  if(j.error)throw new Error(j.error);
+  return j;
+}
+function enterApp(){
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('app').style.display='flex';
-  try{
-    const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+g.token}});
-    g.user=await r.json();
-    document.getElementById('userName').textContent=g.user.name||g.user.email||'Пользователь';
-    document.getElementById('userAvatar').textContent=((g.user.name||g.user.email||'?')[0]||'?').toUpperCase();
-  }catch(e){g.user={email:'user'}}
+  document.getElementById('userName').textContent=g.user.name||g.user.login;
+  document.getElementById('userAvatar').textContent=((g.user.name||g.user.login||'?')[0]||'?').toUpperCase();
+  if(g.user.role==='admin'){const b=document.getElementById('usersBtn');if(b)b.style.display='inline-flex'}
   cfgLoad();cacheLoad();renderSidebar();renderMain();
-  if(!cfg.fileId){setSync('error','База не настроена');openSettings();return}
-  await syncNow(true);
-  startPolling();
+  syncNow(true);startPolling();
+}
+function signOut(){
+  try{api('logout')}catch(e){}
+  sessionStorage.removeItem('kb_token');sessionStorage.removeItem('kb_user');
+  g.token=null;clearInterval(g.pollTimer);
+  showLogin();
 }
 
-/* ═══════════ GOOGLE DRIVE ═══════════ */
-async function driveReq(url,opts={},retried=false){
-  const r=await fetch(url,{...opts,headers:{Authorization:'Bearer '+g.token,...(opts.headers||{})}});
-  if(r.status===401&&!retried){
-    const ok=await silentRefresh();
-    if(ok)return driveReq(url,opts,true);
-  }
-  if(r.status===401){sessionStorage.removeItem('kb_token');toast('Сессия истекла — войдите снова','error');setTimeout(signOut,1500);throw new Error('Unauthorized')}
-  return r;
-}
-async function createSharedFile(){
+/* ═══════════ УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ (админ) ═══════════ */
+async function openUsers(){document.getElementById('usersModal').classList.add('active');await refreshUsers()}
+async function refreshUsers(){
+  const box=document.getElementById('usersList');
+  box.innerHTML='<div style="color:var(--text2);font-size:.85rem">Загрузка…</div>';
   try{
-    setSync('syncing','Создание базы…');
-    const meta={name:FILE_NAME,mimeType:'application/json'};
-    const boundary='-------kb'+Date.now();
-    const body=`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({categories:[],articles:[],updatedAt:now()})}\r\n--${boundary}--`;
-    const r=await driveReq('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});
-    const j=await r.json();
-    if(!j.id)throw new Error(JSON.stringify(j));
-    cfg.fileId=j.id;cfgSave();
-    document.getElementById('fileIdInput').value=j.id;
-    document.getElementById('shareBlock').style.display='block';
-    db={categories:[],articles:[]};cacheSave();renderSidebar();renderMain();
-    setSync('online','База создана');
-    toast('База создана! Откройте доступ коллегам через Google Drive');
-  }catch(e){setSync('error','Ошибка');toast('Не удалось создать: '+e.message,'error')}
+    const j=await api('usersList');
+    box.innerHTML=j.users.map(u=>`<div style="display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border:1px solid var(--border);border-radius:6px;margin-bottom:.35rem;background:#fff">
+      <span style="flex:1;font-size:.875rem"><strong>${esc(u.login)}</strong> · ${esc(u.name||'')}${u.role==='admin'?' · <span class="badge published">админ</span>':''}</span>
+      <button class="btn btn-secondary btn-sm" onclick="resetPass('${escAttr(u.login)}')">🔑 Пароль</button>
+      ${u.login!=='admin'?`<button class="btn btn-danger btn-sm" onclick="delUser('${escAttr(u.login)}')">🗑️</button>`:''}
+    </div>`).join('');
+  }catch(e){box.innerHTML='<div style="color:var(--danger);font-size:.85rem">'+esc(e.message)+'</div>'}
 }
-async function findSharedFile(){
+async function addUser(){
+  const login=document.getElementById('nuLogin').value.trim();
+  const name=document.getElementById('nuName').value.trim();
+  const pass=document.getElementById('nuPass').value;
+  const role=document.getElementById('nuRole').value;
+  if(!login||pass.length<4){toast('Логин обязателен, пароль от 4 символов','error');return}
   try{
-    setSync('syncing','Поиск…');
-    const q=encodeURIComponent(`name='${FILE_NAME}' and trashed=false`);
-    const r=await driveReq(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc`);
-    const j=await r.json();
-    if(!j.files||!j.files.length){toast('Файл не найден. Создайте новую базу или вставьте ID вручную','warn');setSync('error','Не найдено');return}
-    cfg.fileId=j.files[0].id;cfgSave();
-    document.getElementById('fileIdInput').value=cfg.fileId;
-    document.getElementById('shareBlock').style.display='block';
-    setSync('online','Файл найден');
-    toast('Найдена база: '+j.files[0].name);
-    closeModal('setModal');await syncNow(true);startPolling();
-  }catch(e){setSync('error','Ошибка');toast('Ошибка поиска: '+e.message,'error')}
+    await api('userAdd',{login,name,pass,role});
+    toast('Пользователь '+login+' создан');
+    document.getElementById('nuLogin').value='';document.getElementById('nuName').value='';document.getElementById('nuPass').value='';
+    refreshUsers();
+  }catch(e){toast(e.message==='EXISTS'?'Такой логин уже есть':e.message,'error')}
 }
-async function driveRead(){
-  const r=await driveReq(`https://www.googleapis.com/drive/v3/files/${cfg.fileId}?alt=media`);
-  if(r.status===404)throw new Error('Файл не найден — проверьте ID и права доступа');
-  if(r.status===403)throw new Error('Нет доступа к файлу — попросите владельца открыть доступ');
-  const data=await r.json();
-  const meta=await (await driveReq(`https://www.googleapis.com/drive/v3/files/${cfg.fileId}?fields=headRevisionId`)).json();
-  return {data,rev:meta.headRevisionId};
+async function delUser(login){
+  if(!confirm('Удалить учётную запись '+login+'?'))return;
+  try{await api('userDel',{login});refreshUsers();toast('Удалено')}catch(e){toast(e.message,'error')}
 }
-async function driveWrite(data){
-  const r=await driveReq(`https://www.googleapis.com/upload/drive/v3/files/${cfg.fileId}?uploadType=media&fields=headRevisionId`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  const j=await r.json();
-  return j.headRevisionId;
+async function resetPass(login){
+  const p=prompt('Новый пароль для '+login+':');
+  if(!p||p.length<4){if(p!==null)toast('Пароль от 4 символов','error');return}
+  try{await api('userPass',{login,pass:p});toast('Пароль обновлён')}catch(e){toast(e.message,'error')}
 }
 
-/* ═══════════ СЛИЯНИЕ ═══════════ */
+/* ═══════════ СИНХРОНИЗАЦИЯ ═══════════ */
 function mergeCollections(local,remote){
   const map=new Map();
   (local||[]).forEach(i=>map.set(i.id,i));
@@ -582,22 +538,20 @@ function mergeDB(local,remote){
   return {
     categories:mergeCollections(local.categories,remote.categories),
     articles:mergeCollections(local.articles,remote.articles),
-    updatedAt:now(),updatedBy:g.user?.email||'unknown'
+    updatedAt:now(),updatedBy:g.user?.login||'unknown'
   };
 }
-
-/* ═══════════ СИНХРОНИЗАЦИЯ ═══════════ */
 let syncLock=false;
 async function syncNow(manual=false){
-  if(!cfg.fileId||!g.token||syncLock)return;
+  if(!g.token||syncLock)return;
   syncLock=true;
   try{
     setSync('syncing','Синхронизация…');
-    const {data:remoteRaw}=await driveRead();
-    const remote={categories:remoteRaw.categories||[],articles:remoteRaw.articles||[]};
+    const j=await api('load');
+    const remote={categories:(j.db&&j.db.categories)||[],articles:(j.db&&j.db.articles)||[]};
     if(g.dirty){
       const merged=mergeDB(db,remote);
-      g.rev=await driveWrite(merged);
+      await api('save',{db:merged});
       db={categories:merged.categories,articles:merged.articles};
       g.dirty=false;cacheSave();
       renderSidebar();renderMain();
@@ -617,15 +571,14 @@ async function syncNow(manual=false){
       }
     }
   }catch(e){
-    setSync('error',e.message.slice(0,40));
-    if(manual)toast(e.message,'error');
+    if(e.message!=='SESSION_EXPIRED'){setSync('error',e.message.slice(0,40));if(manual)toast(e.message,'error')}
   }finally{syncLock=false}
 }
 function startPolling(){clearInterval(g.pollTimer);g.pollTimer=setInterval(()=>syncNow(false),(cfg.poll||15)*1000)}
 function markDirty(){g.dirty=true;cacheSave();setSync('syncing','Ожидает отправки…');clearTimeout(g.pushTimer);g.pushTimer=setTimeout(()=>syncNow(false),1200)}
 function checkEditConflict(remote){
   const a=(remote.articles||[]).find(x=>x.id===ui.artId);
-  if(a&&ui.editStart&&a.updatedAt>ui.editStart&&a.editor!==g.user?.email){
+  if(a&&ui.editStart&&a.updatedAt>ui.editStart&&a.editor!==g.user?.login){
     const b=document.getElementById('conflictBanner');
     if(b)b.style.display='flex';
   }
@@ -640,7 +593,7 @@ function loadPercoPack(){
   });
   PERCO_PACK.articles.forEach(a=>{
     if(!db.articles.some(x=>x.id===a.id)){
-      db.articles.push({id:a.id,categoryId:a.categoryId,title:a.title,description:a.description||'',tags:a.tags||[],status:a.status||'published',createdAt:now(),updatedAt:now(),author:g.user?.email,blocks:(a.blocks||[]).map(b=>({id:uid(),type:b.type,content:b.content}))});
+      db.articles.push({id:a.id,categoryId:a.categoryId,title:a.title,description:a.description||'',tags:a.tags||[],status:a.status||'published',createdAt:now(),updatedAt:now(),author:g.user?.login,blocks:(a.blocks||[]).map(b=>({id:uid(),type:b.type,content:b.content}))});
       added++;
     }
   });
@@ -679,7 +632,7 @@ function openCat(id){ui.view='category';ui.catId=id;ui.artId=null;ui.q='';docume
 
 /* ═══════════ СТАТЬИ ═══════════ */
 function createArticle(catId){
-  const a={id:uid(),categoryId:catId,title:'Новая статья',description:'',tags:[],status:'draft',blocks:[],createdAt:now(),updatedAt:now(),author:g.user?.email};
+  const a={id:uid(),categoryId:catId,title:'Новая статья',description:'',tags:[],status:'draft',blocks:[],createdAt:now(),updatedAt:now(),author:g.user?.login};
   db.articles.push(a);markDirty();openEditor(a.id);
 }
 function openArticle(id){ui.view='article';ui.artId=id;ui.q='';document.getElementById('searchInput').value='';renderSidebar();renderMain();document.getElementById('sidebar').classList.remove('open')}
@@ -706,7 +659,7 @@ function saveArticle(){
   const catSel=document.getElementById('edCategory');
   if(catSel&&catSel.value)a.categoryId=catSel.value;
   a.blocks=ui.blocks.filter(b=>b.type==='table'?true:(b.content||'').trim());
-  a.updatedAt=now();a.editor=g.user?.email;
+  a.updatedAt=now();a.editor=g.user?.login;
   clearDraft();
   ui.view='article';renderSidebar();renderMain();markDirty();toast('Статья сохранена — отправляется коллегам');
 }
@@ -997,7 +950,7 @@ function renderWelcome(c){
   <p>${cats().length?`Категорий: ${cats().length} · Статей: ${arts().length}. Выберите раздел слева.`:'Создайте первую категорию, чтобы начать документацию. Все изменения увидят ваши коллеги.'}</p>
   <button class="btn btn-primary" onclick="openCatModal()">📁 Создать категорию</button>
   <div style="margin-top:2.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.85rem;max-width:660px;width:100%">
-    <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">☁️</div><strong style="display:block;font-size:.9rem">Google Drive</strong><small style="color:var(--text2)">Общее хранилище команды</small></div>
+    <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">🔑</div><strong style="display:block;font-size:.9rem">Учётные записи</strong><small style="color:var(--text2)">Логин и пароль выдаёт администратор</small></div>
     <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">🔄</div><strong style="display:block;font-size:.9rem">Автосинхронизация</strong><small style="color:var(--text2)">Каждые ${cfg.poll} секунд</small></div>
     <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">🛡️</div><strong style="display:block;font-size:.9rem">Защита от конфликтов</strong><small style="color:var(--text2)">Автослияние изменений</small></div>
   </div></div>`;
@@ -1096,21 +1049,19 @@ function renderSearch(c){
 function goHome(){ui.view='welcome';ui.catId=null;ui.artId=null;ui.q='';document.getElementById('searchInput').value='';renderSidebar();renderMain()}
 
 /* ═══════════ НАСТРОЙКИ / БЭКАП ═══════════ */
-function openSettings(){document.getElementById('fileIdInput').value=cfg.fileId||'';document.getElementById('pollInterval').value=cfg.poll||15;document.getElementById('shareBlock').style.display=cfg.fileId?'block':'none';document.getElementById('setModal').classList.add('active')}
+function openSettings(){document.getElementById('pollInterval').value=cfg.poll||15;document.getElementById('setModal').classList.add('active')}
 async function applySettings(){
-  cfg.fileId=document.getElementById('fileIdInput').value.trim();
   cfg.poll=+document.getElementById('pollInterval').value;
   cfgSave();closeModal('setModal');
-  if(cfg.fileId){await syncNow(true);startPolling()}else setSync('error','Не настроено');
+  await syncNow(true);startPolling();
 }
-function copyFileId(){navigator.clipboard.writeText(cfg.fileId).then(()=>toast('ID скопирован — отправьте коллегам'))}
 function exportLocal(){
-  const blob=new Blob([JSON.stringify({version:'2.0',exportDate:now(),categories:cats(),articles:arts()},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({version:'3.0',exportDate:now(),categories:cats(),articles:arts()},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`kb-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);toast('Бэкап скачан');
 }
 function showStats(){
   const pub=arts().filter(a=>a.status==='published').length;
-  alert(`📊 Статистика\n\n📁 Категорий: ${cats().length}\n📄 Статей: ${arts().length}\n   ✅ Опубликовано: ${pub}\n   📝 Черновиков: ${arts().length-pub}\n🧱 Блоков: ${arts().reduce((s,a)=>s+(a.blocks||[]).length,0)}\n🏷️ Тегов: ${new Set(arts().flatMap(a=>a.tags||[])).size}\n\n☁️ Файл: ${cfg.fileId||'не настроен'}\n🔄 Синхронизация: каждые ${cfg.poll} сек\n👤 Вы: ${g.user?.email||'—'}`);
+  alert(`📊 Статистика\n\n📁 Категорий: ${cats().length}\n📄 Статей: ${arts().length}\n   ✅ Опубликовано: ${pub}\n   📝 Черновиков: ${arts().length-pub}\n🧱 Блоков: ${arts().reduce((s,a)=>s+(a.blocks||[]).length,0)}\n🏷️ Тегов: ${new Set(arts().flatMap(a=>a.tags||[])).size}\n\n👤 Вы: ${g.user?.login||'—'} (${g.user?.role||'—'})\n🔄 Синхронизация: каждые ${cfg.poll} сек`);
 }
 function closeModal(id){document.getElementById(id).classList.remove('active')}
 window.onclick=e=>{if(e.target.classList?.contains('modal'))e.target.classList.remove('active')};
@@ -1121,7 +1072,13 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('beforeunload',e=>{if(ui.view==='editor'||g.dirty){e.preventDefault();e.returnValue=''}});
 
-cfgLoad();cacheLoad();initAuth();
+/* ═══════════ СТАРТ ═══════════ */
+cfgLoad();cacheLoad();
+(function(){
+  const st=sessionStorage.getItem('kb_token'),su=sessionStorage.getItem('kb_user');
+  if(st&&su){g.token=st;try{g.user=JSON.parse(su)}catch(e){g.user={login:'user'}};enterApp()}
+  else showLogin();
+})();
 </script>
 </body>
 </html>
