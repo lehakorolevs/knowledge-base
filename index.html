@@ -152,6 +152,28 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .editor-field input:focus,.editor-field textarea:focus,.editor-field select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
 .title-input{font-size:1.6rem!important;font-weight:700!important}
 .editor-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.src-panel{border:1px solid var(--border);border-radius:var(--radius);background:#fff;margin-bottom:1.25rem;overflow:hidden}
+.src-head{display:flex;align-items:center;gap:.5rem;padding:.6rem .9rem;background:var(--primary-light);cursor:pointer;user-select:none;font-size:.88rem}
+.src-arrow{font-size:.65rem;color:var(--primary);transition:transform .2s}
+.src-panel.open .src-arrow{transform:rotate(90deg)}
+.src-hint{font-size:.72rem;color:var(--text2);margin-left:auto;text-align:right}
+.src-body{display:none;padding:.85rem}
+.src-panel.open .src-body{display:block}
+.src-body textarea{width:100%;min-height:180px;max-height:420px;border:1px solid var(--border);border-radius:var(--radius);padding:.7rem;font-family:inherit;font-size:.9rem;line-height:1.6;resize:vertical}
+.src-body textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.src-actions{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin-top:.55rem}
+.src-actions-label{font-size:.75rem;color:var(--text2);font-weight:600}
+.src-mk{border:1px solid var(--border);background:#fff;border-radius:6px;cursor:pointer;padding:.3rem .6rem;font-size:.76rem;font-weight:600;font-family:inherit}
+.src-mk:hover:not(:disabled){border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.src-mk:disabled{opacity:.4;cursor:default}
+.src-clear{margin-left:auto;border:none;background:none;color:var(--text2);cursor:pointer;font-size:.74rem;padding:.3rem .5rem;border-radius:6px;font-family:inherit}
+.src-clear:hover{color:var(--danger);background:#fee2e2}
+.src-note{font-size:.7rem;color:var(--text2);margin-top:.45rem}
+.src-float{position:fixed;z-index:2500;display:flex;gap:.25rem;flex-wrap:wrap;max-width:360px;background:#1f2937;border-radius:8px;padding:.4rem;box-shadow:var(--shadow-lg)}
+.src-float button{border:none;background:rgba(255,255,255,.08);color:#e5e7eb;border-radius:5px;cursor:pointer;padding:.3rem .55rem;font-size:.74rem;font-weight:600;font-family:inherit;white-space:nowrap}
+.src-float button:hover{background:var(--primary);color:#fff}
+.ed-block.flash{animation:flashNew 1.2s ease}
+@keyframes flashNew{0%{box-shadow:0 0 0 3px rgba(16,185,129,.7);border-color:var(--success)}100%{box-shadow:none}}
 .blocks-ed{margin-top:1.75rem;border-top:2px solid var(--border);padding-top:1.25rem}
 .blocks-ed-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;flex-wrap:wrap;gap:.5rem}
 .ed-block{background:#fff;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:.85rem;overflow:hidden}
@@ -206,7 +228,7 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 .login-card .editor-field{text-align:left}
 .setup-note{background:var(--bg);border-radius:var(--radius);padding:.85rem;font-size:.78rem;color:var(--text2);text-align:left;margin-top:1.25rem;line-height:1.6}
 .setup-note code{background:#e5e7eb;padding:.1rem .3rem;border-radius:3px;font-size:.9em}
-@media(max-width:768px){.sidebar{position:absolute;z-index:100;height:100%;transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.main-body{padding:1rem}.editor-row{grid-template-columns:1fr}.art-title{font-size:1.5rem}.menu-toggle{display:inline-flex!important}}
+@media(max-width:768px){.sidebar{position:absolute;z-index:100;height:100%;transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.main-body{padding:1rem}.editor-row{grid-template-columns:1fr}.art-title{font-size:1.5rem}.menu-toggle{display:inline-flex!important}.src-hint{display:none}.src-float{max-width:92vw}}
 .menu-toggle{display:none}
 </style>
 </head>
@@ -282,11 +304,6 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
     <button class="btn btn-secondary btn-sm" id="usersBtn" onclick="openUsers()" style="display:none">👥 Пользователи и пароли</button>
     <div style="font-size:.75rem;color:var(--text2);margin-top:.4rem">Создавайте логины и пароли коллегам — Google-аккаунты не нужны</div>
   </div>
-  <div class="editor-field">
-    <label>Справочник</label>
-    <button class="btn btn-secondary btn-sm" onclick="loadPercoPack()">📥 Добавить инструкцию «Первичная настройка ПО»</button>
-    <div style="font-size:.75rem;color:var(--text2);margin-top:.4rem">Зальёт категории и статьи из документа PERCo в общую базу (повторно не дублирует)</div>
-  </div>
   <div class="modal-f"><button class="btn btn-secondary" onclick="closeModal('setModal')">Закрыть</button><button class="btn btn-primary" onclick="applySettings()">💾 Применить</button></div>
 </div></div>
 
@@ -305,118 +322,22 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
   <div class="modal-f"><button class="btn btn-secondary" onclick="closeModal('usersModal')">Закрыть</button><button class="btn btn-primary" onclick="addUser()">➕ Создать</button></div>
 </div></div>
 
+<div id="srcFloat" class="src-float" style="display:none" onmousedown="event.preventDefault()"></div>
+
 <script>
 /* ═══════════ ВСТАВЬТЕ СЮДА WEB APP URL ИЗ APPS SCRIPT (оканчивается на /exec) ═══════════ */
 const API_URL = 'https://script.google.com/macros/s/AKfycbz9wSaVF_vwmScD0bxxRyMgY5ffBDkisSIsV-s69A7Jmm4zWEAyB6I2DffjhoVU-9ZZ5Q/exec';
 
-const LS_KEY = 'kb_cache_v2', LS_CFG = 'kb_config_v2', DRAFT_KEY = 'kb_draft_v1';
+const LS_KEY = 'kb_cache_v2', LS_CFG = 'kb_config_v2', DRAFT_KEY = 'kb_draft_v1', SRC_KEY = 'kb_src_v1';
 const EMOJIS=['📁','🖥️','🌐','🔧','🔐','📷','🎤','💾','📋','⚙️','🐛','📖','🚀','💡','🔌','🖨️','📡','🗄️'];
 const BT={heading:{l:'Заголовок',i:'🔤'},paragraph:{l:'Текст',i:'📝'},command:{l:'Команда',i:'💻'},warning:{l:'Внимание',i:'⚠️'},info:{l:'Инфо',i:'ℹ️'},success:{l:'Совет',i:'✅'},list:{l:'Список',i:'📋'},table:{l:'Таблица',i:'📊'},image:{l:'Картинка',i:'🖼️'}};
+const SRC_TYPES=['paragraph','command','info','heading','warning','success','list'];
 const COLORS={red:'#dc2626',green:'#059669',blue:'#2563eb',orange:'#d97706',purple:'#7c3aed',gray:'#6b7280'};
-
-/* ═══════════ СПРАВОЧНИК ИЗ ДОКУМЕНТА PERCo ═══════════ */
-const PERCO_PACK={categories:[
-{id:'pk-server',name:'Сервер и ОС',icon:'🖥️'},
-{id:'pk-network',name:'Сетевые настройки',icon:'🌐'},
-{id:'pk-disks',name:'Диски и файлы',icon:'💾'},
-{id:'pk-soft',name:'Установка и обновление ПО',icon:'📦'},
-{id:'pk-audio',name:'Аудио',icon:'🎤'},
-{id:'pk-cam',name:'Камеры',icon:'📷'},
-{id:'pk-orange',name:'Orange Pi и устройства',icon:'🔧'},
-{id:'pk-pass',name:'Пароли',icon:'🔐'},
-{id:'pk-cmd',name:'Полезные команды',icon:'🛠️'}],
-articles:[
-{id:'pk-os',categoryId:'pk-server',title:'Установка Ubuntu Server',description:'Требования и шаги установки ОС',tags:['ubuntu','установка'],status:'published',blocks:[
- {type:'warning',content:'Ubuntu Server 22.04 или выше — обязательно БЕЗ графической оболочки, иначе GUI и ПО делят ресурсы и установка завершается ошибкой.'},
- {type:'table',content:'Параметр | Значение | Пояснение\nSubnet | `172.17.0.0/16` | Маска сети роутера\nAddress | `172.17.2.49` | IP роутера сети с доступом в интернет\nGateway | `172.17.0.228` | Шлюз сети\nName Servers | `172.16.5.80, 8.8.8.8, 8.8.4.4` | Адрес сервера и DNS Google'},
- {type:'list',content:'Proxy — пропускаем\nSet LVM — убрать галочку (нажать пробел)\nInstall SSH — выбрать галочку'},
- {type:'paragraph',content:'После перезагрузки удалить загрузочную флеш-карту из USB-слота. По загрузке сервера ввести login и password, заданные при первичной настройке.'}]},
-{id:'pk-dw',categoryId:'pk-server',title:'DWService — удалённый доступ',description:'Установка агента на сервер Linux',tags:['dwservice','доступ'],status:'published',blocks:[
- {type:'paragraph',content:'Удалённый доступ к серверам через браузер: https://www.dwservice.net'},
- {type:'command',content:'wget https://www.dwservice.net/download/dwagent.sh\nchmod +x dwagent.sh\nsudo ./dwagent.sh'}]},
-{id:'pk-time',categoryId:'pk-server',title:'Дата, время и NTP',description:'Настройка времени на сервере и устройствах',tags:['ntp','время'],status:'published',blocks:[
- {type:'warning',content:'Перед обновлением ПО обязательно установите текущие дату и время.'},
- {type:'command',content:'sudo timedatectl set-timezone Europe/Moscow\nsudo timedatectl set-ntp true   # автоматическая синхронизация (NTP)\nsudo date 050809402026          # установить 08 Мая 2026 09:40\nsudo date -s "2026-06-30 15:55:00"   # альтернативная команда\ntimedatectl                     # проверка NTP'},
- {type:'paragraph',content:'Настройка NTP на устройствах: сначала ремаунтим систему в rw, настраиваем, ремаунтим обратно.'},
- {type:'command',content:'sudo mount -o remount,rw /\nsudo sed -i -E \'s/^(pool|server) /#&/\' /etc/chrony/chrony.conf && echo "server 192.168.79.1 iburst" | sudo tee -a /etc/chrony/chrony.conf && sudo systemctl restart chrony\nsudo mount -o remount,ro /'}]},
-{id:'pk-nvidia',categoryId:'pk-server',title:'Видеодрайвер NVIDIA',description:'Установка и переустановка драйвера',tags:['nvidia','драйвер'],status:'published',blocks:[
- {type:'command',content:'sudo apt update\nnvidia-smi   # покажет установленный драйвер (если есть)\nsudo apt install nvidia-driver-595\nsudo reboot'},
- {type:'paragraph',content:'Переустановка драйвера на Ubuntu:'},
- {type:'command',content:'sudo apt purge -y \'nvidia*\' \'libnvidia*\'\nsudo apt autoremove -y\nsudo ubuntu-drivers autoinstall\nsudo reboot'}]},
-{id:'pk-netplan',categoryId:'pk-network',title:'Netplan: сервер и паркомат',description:'Сетевые конфиги устройств',tags:['netplan','сеть'],status:'published',blocks:[
- {type:'warning',content:'Все .yaml файлы чувствительны к пробелам и синтаксису!'},
- {type:'paragraph',content:'Сервер: sudo nano /etc/netplan/50-cloud-init.yaml'},
- {type:'command',content:'network:\n  version: 2\n  ethernets:\n      enp4s0:\n        addresses:\n        - "172.17.28.201/16"\n        nameservers:\n          addresses:\n          - 172.17.0.193\n          - 8.8.8.8\n          - 8.8.4.4\n          search: []\n        routes:\n        - to: "default"\n          via: "172.17.0.228"'},
- {type:'paragraph',content:'Паркомат: sudo nano /etc/netplan/01-network-manager-all.yaml'},
- {type:'command',content:'network:\n  version: 2\n  renderer: networkd\n  ethernets:\n    eth0:\n      dhcp4: false\n  bridges:\n    br0:\n      interfaces: [eth0]\n      addresses:\n        - 172.17.28.210/16\n      routes:\n        - to: 0.0.0.0/0\n          via: 172.17.0.228'},
- {type:'info',content:'Сетевые настройки на стойках хранятся в /etc/network/interfaces'}]},
-{id:'pk-env',categoryId:'pk-network',title:'Переменные окружения и адрес сервера',description:'/etc/environment и старые конфиги',tags:['env','perco_serv'],status:'published',blocks:[
- {type:'paragraph',content:'Адрес сервера в /etc/environment, переменная PERCO_SERV. Старый конфиг: /etc/systemd/system/cash.service — там есть строчка с perco_server, её правим на нужный IP.'},
- {type:'command',content:'PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin"\nPERCO_SERV="172.16.5.80"\nPERCO_FRONTEND_PATH=/srv/www/cash-frontend'}]},
-{id:'pk-gitperco',categoryId:'pk-network',title:'Проверка доступности git.perco.ru',description:'nslookup, telnet, /etc/hosts',tags:['git','perco'],status:'published',blocks:[
- {type:'command',content:'nslookup git.perco.ru      # должно показать 80.246.244.254 первым\ntelnet 80.246.244.254 5050  # извне сети ПЭРКо\ntelnet 172.17.15.77 5050    # внутри сети ПЭРКо, ожидается: Escape character is \'^]\'\necho "172.17.15.77 git.perco.ru" | sudo tee -a /etc/hosts   # принудительное перенаправление (только внутри сети PERCo)'}]},
-{id:'pk-hdd',categoryId:'pk-disks',title:'HDD для медиа и очистка',description:'Монтирование и удаление старых файлов',tags:['hdd','очистка'],status:'published',blocks:[
- {type:'paragraph',content:'Монтировать отдельный диск в папку /home/user/storage/file-storage — расположение файлов.'},
- {type:'command',content:'sudo du -sh */   # -s итоговый размер, -h человекочитаемый формат (K, M, G)\nsudo find ~/storage/file-storage/plates/ -type f -mtime +60 -delete\nsudo find ~/storage/file-storage/snapshots/ -type f -mtime +60 -delete'}]},
-{id:'pk-lvm',categoryId:'pk-disks',title:'Увеличение LVM диска',description:'Расширение логического тома',tags:['lvm','диск'],status:'published',blocks:[
- {type:'command',content:'df -h /   # проверка свободного пространства\nsudo lvextend -l +100%FREE -r /dev/ubuntu-vg/ubuntu-lv'},
- {type:'paragraph',content:'Расширяет логический том на весь доступный объём диска вместе с файловой системой (ext4 или xfs — утилита определит сама).'}]},
-{id:'pk-install',categoryId:'pk-soft',title:'Установка ПО — install.sh',description:'Распаковка архива и права',tags:['установка','install'],status:'published',blocks:[
- {type:'command',content:'tar -xzvf perco-parking-1.6.хх.tar.gz\nchmod -R 777 perco-parking-1.6.хх'},
- {type:'info',content:'Файлики настроек фискальных данных: на паркомате и на стойке выезда положить fiscal_data в /usr/local'}]},
-{id:'pk-update',categoryId:'pk-soft',title:'Обновление ПО и microk8s',description:'update.sh, бэкап, версии, перезапуск',tags:['обновление','microk8s'],status:'published',blocks:[
- {type:'warning',content:'Бэкап всегда делается с запущенным сервером старой версии, до 1.6.10, где нужны миграции данных. В остальных случаях это не нужно.'},
- {type:'info',content:'Если IP у сервера менялся, это может быть причиной проблем при установке: конфигурация microk8s была сгенерирована для старого адреса.'},
- {type:'command',content:'microk8s helm list -A | grep -oP \'local-server-\\K[0-9.]+\'        # версия сервера\nmicrok8s helm list -A | awk \'/local-server/ {print $4, $5}\' | cut -d\'.\' -f1   # дата и время обновления\nmicrok8s stop\nmicrok8s start   # перезапустить весь кластер'}]},
-{id:'pk-updater',categoryId:'pk-soft',title:'Обновление устройств — updater.sh',description:'Синтаксис команды обновления',tags:['updater','устройства'],status:'published',blocks:[
- {type:'paragraph',content:'Распаковать device-updater-1.6.53.tar.gz'},
- {type:'command',content:'./updater.sh <in|out|cash> <ip_устройства> [ip_сервера] [-u пользователь] [-p пароль] [--dry-run]\n./updater.sh in 172.17.5.213 172.17.5.202   # пример'},
- {type:'list',content:'in|out|cash — тип устройства\nip_устройства — IP-адрес целевого устройства\nip_сервера — значение PERCO_SERV (если не указан — определяется автоматически по локальному IP)'}]},
-{id:'pk-audio-base',categoryId:'pk-audio',title:'Базовая проверка звука',description:'alsamixer, pactl, aplay',tags:['аудио','проверка'],status:'published',blocks:[
- {type:'command',content:'alsamixer    # проверять и увеличивать громкость динамиков до 100%\npactl info   # какое аудио-устройство используется для вывода и ввода\naplay -l     # видит ли система звуковую карту\naplay -D hw:0,0 ~/bachfugue.wav   # проверить звук на паркомате\npactl set-sink-volume @DEFAULT_SINK@ 70%   # установка громкости'}]},
-{id:'pk-audio-no',categoryId:'pk-audio',title:'Если звука нет — IEC958 (HDMI)',description:'Переключение на аналоговый выход',tags:['аудио','hdmi'],status:'published',blocks:[
- {type:'paragraph',content:'Проверить в /var/lib/alsa/asound.state параметр IEC958,1 (цифровой выход HDMI) — должен быть [off]. Если [on]:'},
- {type:'command',content:'pactl set-card-profile alsa_card.pci-0000_00_1f.3 output:analog-stereo\namixer -c 0 set \'IEC958\',1 mute\nsudo alsactl store\npactl set-default-sink alsa_output.pci-0000_00_1f.3.analog-stereo'},
- {type:'info',content:'Шаг 1 выключает скрытые профили output:hdmi-..., шаг 3 фиксирует конфигурацию, чтобы не вернулась после перезагрузки.'}]},
-{id:'pk-usb-mic',categoryId:'pk-audio',title:'USB-микрофон Generalplus (1b3f:2008)',description:'Микрофон перетягивает выход звука',tags:['микрофон','usb'],status:'published',blocks:[
- {type:'paragraph',content:'Определяется в системе как микрофон + колонки, перетягивает на себя выход звука — основные колонки молчат. Для работы основных колонок настроить их как дефолтные:'},
- {type:'command',content:'pactl set-default-sink alsa_output.platform-sound_ac200.stereo-fallback\npactl list short sinks    # список доступных колонок\npactl list short sources  # список источников (микрофонов)'}]},
-{id:'pk-vol130',categoryId:'pk-audio',title:'Громкость 130% на терминалах PERCo',description:'Закрепление переусиления в default.pa',tags:['громкость','orange pi'],status:'published',blocks:[
- {type:'command',content:'sudo mount -o remount,rw /    # если overlayroot: sudo overlayroot-chroot\nsudo nano /etc/pulse/default.pa'},
- {type:'paragraph',content:'Прокрутите файл в самый низ и вставьте строку:'},
- {type:'command',content:'set-sink-volume alsa_output.platform-sound_ac200.stereo-fallback 85197'},
- {type:'info',content:'Число 85197 — программный эквивалент 130% громкости (+6.84 dB). Сохранить: Ctrl+O, Enter; выход: Ctrl+X.'}]},
-{id:'pk-mic-err',categoryId:'pk-audio',title:'Ошибка «Нет доступа к микрофону» (паркомат)',description:'Лечение сломанных user units PulseAudio',tags:['микрофон','pulseaudio'],status:'published',blocks:[
- {type:'command',content:'systemctl --user stop pulseaudio.service pulseaudio.socket\nsystemctl --user disable pulseaudio.service pulseaudio.socket\nsystemctl --user reset-failed\nrm -rf ~/.config/pulse\nrm -rf ~/.pulse\nsudo reboot'},
- {type:'paragraph',content:'После входа проверить: systemctl --user status pulseaudio; pactl info; arecord -l. Восстановление permissions: sudo chown -R $USER:$USER ~/.config; chmod 700 ~/.config.'},
- {type:'command',content:'parecord --device="$(pactl get-default-source)" test.wav\naplay test.wav'}]},
-{id:'pk-chromium',categoryId:'pk-audio',title:'Chromium — доступ к аудио',description:'Snap-подключения браузера',tags:['chromium','snap'],status:'published',blocks:[
- {type:'command',content:'sudo snap connect chromium:audio-playback\nsudo snap connect chromium:audio-record\nsudo snap connect chromium:pulseaudio'}]},
-{id:'pk-cam-setup',categoryId:'pk-cam',title:'Настройка камер (CMS)',description:'Кодек, дата, проверка потока',tags:['камеры','cms'],status:'published',blocks:[
- {type:'paragraph',content:'Программа CMS: https://www.cctvsp.ru/support/cms ; видеоинструкция: https://youtu.be/IEO3hrtXgLI'},
- {type:'list',content:'Выключить галочку смены IP при перезагрузках\nУстановить корректные дату, время, наименование\nПереключить кодек с H.265 на H.265x (так называется H.264)'},
- {type:'command',content:'curl --digest http://admin:Admin3@10.10.43.160/ISAPI/Streaming/Channels/101/picture > test.jpg\nrtsp://admin:PercoParking@172.17.5.212:554/Streaming/Channels/1/'}]},
-{id:'pk-readonly',categoryId:'pk-orange',title:'Ошибка Read-only file system',description:'Ремаунт и проверка fstab',tags:['orange pi','fstab'],status:'published',blocks:[
- {type:'command',content:'sudo mount -o remount,rw /'},
- {type:'paragraph',content:'Если проблема сохраняется после перезагрузки: sudo nano /etc/fstab — убедитесь, что для корневого раздела (/) в четвёртом поле нет параметра ro — должно быть rw или просто опции без ro.'}]},
-{id:'pk-i2c',categoryId:'pk-orange',title:'I2C — проверка платы ввода/вывода',description:'i2cdetect на Orange Pi',tags:['i2c','orange pi'],status:'published',blocks:[
- {type:'paragraph',content:'На Orange Pi используется шина i2c-0. Исправный ответ — адрес 58 в строке 50:'},
- {type:'command',content:'/usr/sbin/i2cdetect -y 0\n#  0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f\n# 50: -- -- -- -- -- -- -- -- 58 -- -- -- -- -- -- --'}]},
-{id:'pk-pass-table',categoryId:'pk-pass',title:'Пароли по умолчанию',description:'Учётные данные всех устройств',tags:['пароли'],status:'published',blocks:[
- {type:'table',content:'Устройство | Логин:Пароль | Примечание\nСтойки | `orangepi:orangepi` | С 1.7 с завода: `perco:PERCo`\nПаркоматы | `cash:PERCo` | Для старых: `123`\nСервер | `server:PERCo` | Для старых: `123`\nVendotek | `351` | Сервисный пароль'}]},
-{id:'pk-ssh',categoryId:'pk-cmd',title:'SSH: ключи и туннели',description:'Сброс ключа, проброс портов',tags:['ssh'],status:'published',blocks:[
- {type:'command',content:'ssh-keygen -f "C:\\Users\\kas1\\.ssh\\known_hosts" -R 172.17.2.52   # сбросить ключ\nssh -L 3000:10.0.7.106:3000 user@10.0.7.101   # туннель к странице IP:3000'},
- {type:'list',content:'Оставьте SSH-сессию открытой — туннель жив только пока работает соединение\nВ браузере откройте: http://localhost:3000 (или http://127.0.0.1:3000)'}]},
-{id:'pk-diag',categoryId:'pk-cmd',title:'Диагностика: устройства, подсеть, БД',description:'lshw, arp, mongosh, логи',tags:['диагностика'],status:'published',blocks:[
- {type:'command',content:'sudo lshw -short   # список всех устройств (процессор, память, диски, сетевые платы)\ncat /proc/net/arp | grep 172.16.5   # список IP-адресов устройств в подсети\nk exec -it service/core-mongo-svc -- mongosh   # доступ к консоли БД'},
- {type:'paragraph',content:'В консоли БД: use core; db.users.deleteMany({}) — удалить существующего пользователя.'},
- {type:'paragraph',content:'Чтение логов со стойки: режим разработчика в браузере (F12), вкладки Console/Network.'}]}
-]};
 
 let cfg={poll:15};
 let db={categories:[],articles:[]};
-let ui={view:'welcome',artId:null,catId:null,q:'',blocks:[],emoji:'📁',editStart:null};
-let g={token:null,user:null,pollTimer:null,dirty:false,pushTimer:null,draftTimer:null};
+let ui={view:'welcome',artId:null,catId:null,q:'',blocks:[],emoji:'📁',editStart:null,src:'',srcOpen:true};
+let g={token:null,user:null,pollTimer:null,dirty:false,pushTimer:null,draftTimer:null,srcTimer:null};
 let dragId=null;
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -624,23 +545,6 @@ function importBackup(ev){
   r.readAsText(f);
 }
 
-/* ═══════════ ЗАЛИВКА СПРАВОЧНИКА PERCo ═══════════ */
-function loadPercoPack(){
-  if(!confirm('Добавить справочник «Первичная настройка ПО» в общую базу?\nСтатьи и категории из документа PERCo будут созданы один раз, повторы не дублируются.'))return;
-  let added=0;
-  PERCO_PACK.categories.forEach(c=>{
-    if(!db.categories.some(x=>x.id===c.id)){db.categories.push({id:c.id,name:c.name,icon:c.icon,expanded:false,createdAt:now(),updatedAt:now()});added++}
-  });
-  PERCO_PACK.articles.forEach(a=>{
-    if(!db.articles.some(x=>x.id===a.id)){
-      db.articles.push({id:a.id,categoryId:a.categoryId,title:a.title,description:a.description||'',tags:a.tags||[],status:a.status||'published',createdAt:now(),updatedAt:now(),author:g.user?.login,blocks:(a.blocks||[]).map(b=>({id:uid(),type:b.type,content:b.content}))});
-      added++;
-    }
-  });
-  if(added){markDirty();renderSidebar();renderMain();toast('Добавлено в базу: '+added+' элементов справочника')}
-  else toast('Справочник уже загружен ранее','warn');
-}
-
 /* ═══════════ КАТЕГОРИИ ═══════════ */
 function openCatModal(id=null){
   document.getElementById('emojiPick').innerHTML=EMOJIS.map(e=>`<div class="em-opt" data-e="${e}" onclick="pickEmoji('${e}')">${e}</div>`).join('');
@@ -678,13 +582,14 @@ function createArticle(catId){
 function openArticle(id){ui.view='article';ui.artId=id;ui.q='';document.getElementById('searchInput').value='';renderSidebar();renderMain();document.getElementById('sidebar').classList.remove('open')}
 function openEditor(id){
   const a=arts().find(x=>x.id===id);if(!a)return;
-  ui.view='editor';ui.artId=id;ui.blocks=JSON.parse(JSON.stringify(a.blocks||[]));ui.editStart=now();
+  ui.view='editor';ui.artId=id;ui.blocks=JSON.parse(JSON.stringify(a.blocks||[]));ui.editStart=now();ui.src=srcGet(id);
   renderSidebar();renderMain();
 }
 function deleteArticle(id){
   const a=arts().find(x=>x.id===id);if(!a)return;
   if(!confirm(`Удалить статью "${a.title}"?`))return;
   a.deleted=true;a.updatedAt=now();
+  try{const m=srcStore();delete m[id];localStorage.setItem(SRC_KEY,JSON.stringify(m))}catch(e){}
   if(ui.artId===id){ui.view=ui.catId?'category':'welcome';ui.artId=null}
   renderSidebar();renderMain();markDirty();toast('Статья удалена');
 }
@@ -716,6 +621,42 @@ function blockDragOver(ev){ev.preventDefault();ev.dataTransfer.dropEffect='move'
 function blockDragLeave(ev){ev.currentTarget.classList.remove('drag-over')}
 function blockDrop(ev,targetId){ev.preventDefault();ev.currentTarget.classList.remove('drag-over');if(!dragId||dragId===targetId)return;const from=ui.blocks.findIndex(b=>b.id===dragId);const to=ui.blocks.findIndex(b=>b.id===targetId);if(from<0||to<0)return;const[m]=ui.blocks.splice(from,1);ui.blocks.splice(to,0,m);dragId=null;renderBlocks();touchDraft();toast('Блок перемещён')}
 function blockDragEnd(){dragId=null;document.querySelectorAll('.ed-block').forEach(e=>{e.classList.remove('drag-over');e.setAttribute('draggable','false')})}
+
+/* ═══════════ ИСХОДНЫЙ ТЕКСТ → БЛОКИ ═══════════ */
+function srcStore(){try{return JSON.parse(localStorage.getItem(SRC_KEY))||{}}catch(e){return{}}}
+function srcGet(id){return srcStore()[id]||''}
+function srcPersist(){clearTimeout(g.srcTimer);g.srcTimer=setTimeout(()=>{try{const m=srcStore();if(ui.artId){if(ui.src&&ui.src.trim())m[ui.artId]=ui.src;else delete m[ui.artId];localStorage.setItem(SRC_KEY,JSON.stringify(m))}}catch(e){}},300)}
+function srcInput(v){ui.src=v;srcPersist()}
+function toggleSrcPanel(){ui.srcOpen=!ui.srcOpen;const p=document.getElementById('srcPanel');if(p)p.classList.toggle('open',ui.srcOpen)}
+function clearSrc(){const ta=document.getElementById('srcText');if(!ta||!ta.value)return;if(!confirm('Очистить исходный текст? Уже созданные блоки останутся.'))return;ta.value='';ui.src='';srcPersist();updateSrcButtons();hideSrcFloat()}
+function srcSelection(){const ta=document.getElementById('srcText');if(!ta)return null;const s=ta.selectionStart,e=ta.selectionEnd;if(e>s&&ta.value.slice(s,e).trim())return{s,e};return null}
+function updateSrcButtons(){const has=!!srcSelection();document.querySelectorAll('.src-mk').forEach(b=>b.disabled=!has)}
+function hideSrcFloat(){const f=document.getElementById('srcFloat');if(f)f.style.display='none'}
+function showSrcFloat(x,y){
+  const f=document.getElementById('srcFloat');if(!f)return;
+  if(!srcSelection()){f.style.display='none';return}
+  f.style.display='flex';
+  const w=f.offsetWidth,h=f.offsetHeight;
+  const left=Math.min(Math.max(8,x-w/2),window.innerWidth-w-8);
+  let top=y-h-12;if(top<8)top=Math.min(y+20,window.innerHeight-h-8);
+  f.style.left=left+'px';f.style.top=top+'px';
+}
+function srcMouseUp(ev){updateSrcButtons();if(srcSelection())showSrcFloat(ev.clientX,ev.clientY);else hideSrcFloat()}
+function srcKeyUp(ev){updateSrcButtons();if(srcSelection()){const r=document.getElementById('srcText').getBoundingClientRect();showSrcFloat(r.left+r.width/2,r.top+30)}else hideSrcFloat()}
+function blockFromSelection(type){
+  const ta=document.getElementById('srcText');if(!ta)return;
+  const s=ta.selectionStart,e=ta.selectionEnd;
+  const sel=ta.value.slice(s,e).trim();
+  if(!sel){toast('Сначала выделите фрагмент в исходном тексте','warn');return}
+  ui.blocks.push({id:uid(),type,content:sel});
+  ta.value=(ta.value.slice(0,s)+ta.value.slice(e)).replace(/\n{3,}/g,'\n\n');
+  ui.src=ta.value;srcPersist();
+  renderBlocks();touchDraft();hideSrcFloat();updateSrcButtons();
+  const list=document.querySelectorAll('#blocksList .ed-block');const last=list[list.length-1];
+  if(last){last.classList.add('flash');setTimeout(()=>last.classList.remove('flash'),1300)}
+  ta.focus();try{ta.selectionStart=ta.selectionEnd=Math.min(s,ta.value.length)}catch(err){}
+  toast(BT[type].i+' Блок «'+BT[type].l+'» создан из выделения');
+}
 
 /* ═══════════ ФОРМАТИРОВАНИЕ ТЕКСТА ═══════════ */
 function applyInline(s){
@@ -810,6 +751,7 @@ document.addEventListener('paste',ev=>{
 /* ═══════════ РЕДАКТОР БЛОКОВ ═══════════ */
 function renderBlocks(){
   const c=document.getElementById('blocksList');if(!c)return;
+  const cnt=document.getElementById('blocksCount');if(cnt)cnt.textContent=ui.blocks.length;
   if(!ui.blocks.length){c.innerHTML='<div style="text-align:center;padding:1.75rem;color:var(--text2);background:var(--bg);border-radius:8px;border:2px dashed var(--border)"><div style="font-size:1.75rem;margin-bottom:.4rem">📭</div>Добавьте первый блок ниже</div>';return}
   c.innerHTML=ui.blocks.map((b,i)=>`<div class="ed-block" draggable="false" ondragstart="blockDragStart(event,'${b.id}')" ondragover="blockDragOver(event)" ondragleave="blockDragLeave(event)" ondrop="blockDrop(event,'${b.id}')" ondragend="blockDragEnd()">
     <div class="ed-block-head"><span class="grip" title="Зажмите и перетащите блок" onmousedown="gripDown(event)" onmouseup="gripUp(event)">⠿</span><span class="bt-badge ${b.type}">${BT[b.type].i} ${BT[b.type].l}</span>
@@ -977,6 +919,7 @@ function renderSidebar(){
   }).join('')+'<button class="add-btn" onclick="openCatModal()">➕ Категория</button>';
 }
 function renderMain(){
+  hideSrcFloat();
   const b=document.getElementById('mainBody'),bc=document.getElementById('breadcrumbs'),ha=document.getElementById('headerActions');
   ha.innerHTML='';
   if(ui.view==='welcome'){bc.innerHTML='<span>🏠 Главная</span>';renderWelcome(b)}
@@ -1062,13 +1005,30 @@ function renderEdView(c,bc,ha){
       <div class="editor-field"><label>Статус</label><select id="edStatus" onchange="touchDraft()"><option value="draft" ${a.status==='draft'?'selected':''}>📝 Черновик</option><option value="published" ${a.status==='published'?'selected':''}>✅ Опубликовано</option></select></div>
       <div class="editor-field"><label>Теги <span class="hint">через запятую</span></label><input type="text" id="edTags" value="${esc((a.tags||[]).join(', '))}" placeholder="сеть, ubuntu" oninput="touchDraft()"></div>
     </div>
-    <div class="blocks-ed"><div class="blocks-ed-head"><h3 style="font-size:1.05rem">📦 Содержимое</h3><span style="font-size:.77rem;color:var(--text2)">Блоков: ${ui.blocks.length} · ⠿ тяните за ручку · Ctrl+V — скриншот</span></div>
+    <div class="src-panel ${ui.srcOpen?'open':''}" id="srcPanel">
+      <div class="src-head" onclick="toggleSrcPanel()">
+        <span class="src-arrow">▶</span>
+        <strong>📥 Исходный текст</strong>
+        <span class="src-hint">вставьте текст → выделите фрагмент → выберите тип блока</span>
+      </div>
+      <div class="src-body">
+        <textarea id="srcText" placeholder="Вставьте сюда скопированный текст статьи (Ctrl+V). Затем выделите фрагмент мышью — появится меню выбора типа блока." oninput="srcInput(this.value)" onmouseup="srcMouseUp(event)" onkeyup="srcKeyUp(event)" onselect="updateSrcButtons()" onscroll="hideSrcFloat()">${esc(ui.src)}</textarea>
+        <div class="src-actions">
+          <span class="src-actions-label">Создать блок из выделенного:</span>
+          ${SRC_TYPES.map(k=>`<button type="button" class="src-mk" disabled onmousedown="event.preventDefault()" onclick="blockFromSelection('${k}')">${BT[k].i} ${BT[k].l}</button>`).join('')}
+          <button type="button" class="src-clear" onclick="clearSrc()">🗑️ Очистить</button>
+        </div>
+        <div class="src-note">Выделенный фрагмент превращается в блок (добавляется в конец списка) и удаляется отсюда. Исходный текст хранится только в вашем браузере и не попадает в статью.</div>
+      </div>
+    </div>
+    <div class="blocks-ed"><div class="blocks-ed-head"><h3 style="font-size:1.05rem">📦 Содержимое</h3><span style="font-size:.77rem;color:var(--text2)">Блоков: <span id="blocksCount">${ui.blocks.length}</span> · ⠿ тяните за ручку · Ctrl+V — скриншот</span></div>
       <div id="blocksList"></div>
       <div class="add-block-menu">${Object.entries(BT).map(([k,v])=>`<div class="ab-opt" onclick="addBlock('${k}')"><span>${v.i}</span>${v.l}</div>`).join('')}</div>
     </div>
     <div style="margin-top:1.75rem;display:flex;gap:.6rem;justify-content:flex-end;padding-bottom:2.5rem"><button class="btn btn-secondary" onclick="cancelEdit()">Отмена</button><button class="btn btn-success" onclick="saveArticle()">💾 Сохранить</button></div>
   </div>`;
   renderBlocks();
+  updateSrcButtons();
   const dr=loadDraft();
   if(dr&&dr.artId===a.id&&dr.ts>new Date(a.updatedAt||0).getTime()){
     const b=document.getElementById('draftBanner');
@@ -1105,15 +1065,18 @@ function showStats(){
 }
 function closeModal(id){document.getElementById(id).classList.remove('active')}
 window.onclick=e=>{if(e.target.classList?.contains('modal'))e.target.classList.remove('active')};
+document.addEventListener('mousedown',e=>{const f=document.getElementById('srcFloat');if(f&&f.style.display!=='none'&&!(e.target.closest&&e.target.closest('#srcFloat')))hideSrcFloat()});
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='s'&&ui.view==='editor'){e.preventDefault();saveArticle()}
   if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();document.getElementById('searchInput').focus()}
-  if(e.key==='Escape'){document.querySelectorAll('.modal.active').forEach(m=>m.classList.remove('active'));document.querySelectorAll('.img-lightbox').forEach(l=>l.remove())}
+  if(e.key==='Escape'){document.querySelectorAll('.modal.active').forEach(m=>m.classList.remove('active'));document.querySelectorAll('.img-lightbox').forEach(l=>l.remove());hideSrcFloat()}
 });
 window.addEventListener('beforeunload',e=>{if(ui.view==='editor'||g.dirty){e.preventDefault();e.returnValue=''}});
 
 /* ═══════════ СТАРТ ═══════════ */
 cfgLoad();cacheLoad();
+document.getElementById('srcFloat').innerHTML=SRC_TYPES.map(k=>`<button type="button" onclick="blockFromSelection('${k}')">${BT[k].i} ${BT[k].l}</button>`).join('');
+document.getElementById('mainBody').addEventListener('scroll',hideSrcFloat);
 (function(){
   const st=sessionStorage.getItem('kb_token'),su=sessionStorage.getItem('kb_user');
   if(st&&su&&/^[^.]+\.\d+\.[0-9a-f]+$/.test(st)){g.token=st;try{g.user=JSON.parse(su)}catch(e){g.user={login:'user'}};enterApp()}
