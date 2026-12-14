@@ -166,6 +166,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .src-mk{border:1px solid var(--border);background:#fff;border-radius:6px;cursor:pointer;padding:.3rem .6rem;font-size:.76rem;font-weight:600;font-family:inherit}
 .src-mk:hover:not(:disabled){border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
 .src-mk:disabled{opacity:.4;cursor:default}
+.src-fold{border-style:dashed!important}
 .src-clear{margin-left:auto;border:none;background:none;color:var(--text2);cursor:pointer;font-size:.74rem;padding:.3rem .5rem;border-radius:6px;font-family:inherit}
 .src-clear:hover{color:var(--danger);background:#fee2e2}
 .src-note{font-size:.7rem;color:var(--text2);margin-top:.45rem}
@@ -626,11 +627,11 @@ function blockDragEnd(){dragId=null;document.querySelectorAll('.ed-block').forEa
 function srcStore(){try{return JSON.parse(localStorage.getItem(SRC_KEY))||{}}catch(e){return{}}}
 function srcGet(id){return srcStore()[id]||''}
 function srcPersist(){clearTimeout(g.srcTimer);g.srcTimer=setTimeout(()=>{try{const m=srcStore();if(ui.artId){if(ui.src&&ui.src.trim())m[ui.artId]=ui.src;else delete m[ui.artId];localStorage.setItem(SRC_KEY,JSON.stringify(m))}}catch(e){}},300)}
-function srcInput(v){ui.src=v;srcPersist()}
+function srcInput(v){ui.src=v;srcPersist();updateSrcButtons()}
 function toggleSrcPanel(){ui.srcOpen=!ui.srcOpen;const p=document.getElementById('srcPanel');if(p)p.classList.toggle('open',ui.srcOpen)}
 function clearSrc(){const ta=document.getElementById('srcText');if(!ta||!ta.value)return;if(!confirm('Очистить исходный текст? Уже созданные блоки останутся.'))return;ta.value='';ui.src='';srcPersist();updateSrcButtons();hideSrcFloat()}
 function srcSelection(){const ta=document.getElementById('srcText');if(!ta)return null;const s=ta.selectionStart,e=ta.selectionEnd;if(e>s&&ta.value.slice(s,e).trim())return{s,e};return null}
-function updateSrcButtons(){const has=!!srcSelection();document.querySelectorAll('.src-mk').forEach(b=>b.disabled=!has)}
+function updateSrcButtons(){const has=!!srcSelection();document.querySelectorAll('.src-mk').forEach(b=>b.disabled=!has);const fb=document.getElementById('srcFoldBtn');if(fb)fb.disabled=!(ui.src&&ui.src.trim())}
 function hideSrcFloat(){const f=document.getElementById('srcFloat');if(f)f.style.display='none'}
 function showSrcFloat(x,y){
   const f=document.getElementById('srcFloat');if(!f)return;
@@ -643,19 +644,51 @@ function showSrcFloat(x,y){
 }
 function srcMouseUp(ev){updateSrcButtons();if(srcSelection())showSrcFloat(ev.clientX,ev.clientY);else hideSrcFloat()}
 function srcKeyUp(ev){updateSrcButtons();if(srcSelection()){const r=document.getElementById('srcText').getBoundingClientRect();showSrcFloat(r.left+r.width/2,r.top+30)}else hideSrcFloat()}
+function foldRemaining(){
+  const rest=(ui.src||'').trim();if(!rest)return;
+  const ta=document.getElementById('srcText');
+  if(!ui.blocks.length){
+    ui.blocks.push({id:uid(),type:'paragraph',content:rest});
+    toast('📝 Остаток исходного текста стал первым блоком');
+  }else if(!((ui.blocks[0].content||'').trim())){
+    ui.blocks[0].type='paragraph';ui.blocks[0].content=rest;
+    toast('📝 Остаток исходного текста стал первым блоком');
+  }else{
+    ui.blocks.unshift({id:uid(),type:'paragraph',content:rest});
+    toast('📝 Остаток исходного текста стал первым блоком');
+  }
+  if(ta)ta.value='';
+  ui.src='';srcPersist();
+  renderBlocks();touchDraft();updateSrcButtons();
+  const first=document.querySelector('#blocksList .ed-block');
+  if(first){first.classList.add('flash');setTimeout(()=>first.classList.remove('flash'),1300)}
+}
 function blockFromSelection(type){
   const ta=document.getElementById('srcText');if(!ta)return;
   const s=ta.selectionStart,e=ta.selectionEnd;
   const sel=ta.value.slice(s,e).trim();
   if(!sel){toast('Сначала выделите фрагмент в исходном тексте','warn');return}
-  ui.blocks.push({id:uid(),type,content:sel});
   ta.value=(ta.value.slice(0,s)+ta.value.slice(e)).replace(/\n{3,}/g,'\n\n');
   ui.src=ta.value;srcPersist();
-  renderBlocks();touchDraft();hideSrcFloat();updateSrcButtons();
-  const list=document.querySelectorAll('#blocksList .ed-block');const last=list[list.length-1];
-  if(last){last.classList.add('flash');setTimeout(()=>last.classList.remove('flash'),1300)}
+  const restEmpty=!ta.value.trim();
+  if(restEmpty){
+    /* Исходник разобран полностью — последний фрагмент автоматически становится первым текстовым блоком */
+    if(!ui.blocks.length){ui.blocks.push({id:uid(),type:'paragraph',content:sel})}
+    else if(!((ui.blocks[0].content||'').trim())){ui.blocks[0].type='paragraph';ui.blocks[0].content=sel}
+    else{ui.blocks.unshift({id:uid(),type:'paragraph',content:sel})}
+    renderBlocks();touchDraft();
+    const first=document.querySelector('#blocksList .ed-block');
+    if(first){first.classList.add('flash');setTimeout(()=>first.classList.remove('flash'),1300)}
+    toast('📝 Исходник разобран — последний фрагмент стал первым блоком');
+  }else{
+    ui.blocks.push({id:uid(),type,content:sel});
+    renderBlocks();touchDraft();
+    const list=document.querySelectorAll('#blocksList .ed-block');const last=list[list.length-1];
+    if(last){last.classList.add('flash');setTimeout(()=>last.classList.remove('flash'),1300)}
+    toast(BT[type].i+' Блок «'+BT[type].l+'» создан из выделения');
+  }
+  hideSrcFloat();updateSrcButtons();
   ta.focus();try{ta.selectionStart=ta.selectionEnd=Math.min(s,ta.value.length)}catch(err){}
-  toast(BT[type].i+' Блок «'+BT[type].l+'» создан из выделения');
 }
 
 /* ═══════════ ФОРМАТИРОВАНИЕ ТЕКСТА ═══════════ */
@@ -1016,9 +1049,10 @@ function renderEdView(c,bc,ha){
         <div class="src-actions">
           <span class="src-actions-label">Создать блок из выделенного:</span>
           ${SRC_TYPES.map(k=>`<button type="button" class="src-mk" disabled onmousedown="event.preventDefault()" onclick="blockFromSelection('${k}')">${BT[k].i} ${BT[k].l}</button>`).join('')}
+          <button type="button" id="srcFoldBtn" class="src-mk src-fold" disabled onmousedown="event.preventDefault()" onclick="foldRemaining()" title="Всё, что осталось в поле, станет первым текстовым блоком статьи">📥 Остаток → первым блоком</button>
           <button type="button" class="src-clear" onclick="clearSrc()">🗑️ Очистить</button>
         </div>
-        <div class="src-note">Выделенный фрагмент превращается в блок (добавляется в конец списка) и удаляется отсюда. Исходный текст хранится только в вашем браузере и не попадает в статью.</div>
+        <div class="src-note">Выделенный фрагмент превращается в блок (добавляется в конец списка) и удаляется отсюда. Когда исходник закончится — последний фрагмент автоматически станет первым текстовым блоком статьи. Кнопка «Остаток → первым блоком» делает это досрочно. Исходный текст хранится только в вашем браузере и не попадает в статью.</div>
       </div>
     </div>
     <div class="blocks-ed"><div class="blocks-ed-head"><h3 style="font-size:1.05rem">📦 Содержимое</h3><span style="font-size:.77rem;color:var(--text2)">Блоков: <span id="blocksCount">${ui.blocks.length}</span> · ⠿ тяните за ручку · Ctrl+V — скриншот</span></div>
