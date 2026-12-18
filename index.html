@@ -28,10 +28,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .search-box input:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.1)}
 .search-box::before{content:'🔍';position:absolute;left:.65rem;top:50%;transform:translateY(-50%);font-size:.8rem;opacity:.5}
 .sidebar-content{flex:1;overflow-y:auto;padding:.75rem}
-.sidebar-content::-webkit-scrollbar,.main-body::-webkit-scrollbar,.src-wrap::-webkit-scrollbar,.preview-body::-webkit-scrollbar{width:9px;height:9px}
-.sidebar-content::-webkit-scrollbar-track,.main-body::-webkit-scrollbar-track,.src-wrap::-webkit-scrollbar-track,.preview-body::-webkit-scrollbar-track{background:var(--bg);border-radius:6px}
-.sidebar-content::-webkit-scrollbar-thumb,.main-body::-webkit-scrollbar-thumb,.src-wrap::-webkit-scrollbar-thumb,.preview-body::-webkit-scrollbar-thumb{background:#c7d2fe;border-radius:6px;border:2px solid var(--bg)}
-.sidebar-content::-webkit-scrollbar-thumb:hover,.main-body::-webkit-scrollbar-thumb:hover,.src-wrap::-webkit-scrollbar-thumb:hover,.preview-body::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+.sidebar-content::-webkit-scrollbar,.main-body::-webkit-scrollbar,.src-wrap::-webkit-scrollbar,.preview-body::-webkit-scrollbar,#readerPage::-webkit-scrollbar{width:9px;height:9px}
+.sidebar-content::-webkit-scrollbar-track,.main-body::-webkit-scrollbar-track,.src-wrap::-webkit-scrollbar-track,.preview-body::-webkit-scrollbar-track,#readerPage::-webkit-scrollbar-track{background:var(--bg);border-radius:6px}
+.sidebar-content::-webkit-scrollbar-thumb,.main-body::-webkit-scrollbar-thumb,.src-wrap::-webkit-scrollbar-thumb,.preview-body::-webkit-scrollbar-thumb,#readerPage::-webkit-scrollbar-thumb{background:#c7d2fe;border-radius:6px;border:2px solid var(--bg)}
+.sidebar-content::-webkit-scrollbar-thumb:hover,.main-body::-webkit-scrollbar-thumb:hover,.src-wrap::-webkit-scrollbar-thumb:hover,.preview-body::-webkit-scrollbar-thumb:hover,#readerPage::-webkit-scrollbar-thumb:hover{background:var(--primary)}
 .sidebar-footer{padding:.75rem;border-top:1px solid var(--border);display:flex;gap:.35rem}
 .sidebar-footer button{flex:1;padding:.45rem .2rem;border:1px solid var(--border);background:#fff;border-radius:6px;cursor:pointer;font-size:.72rem;color:var(--text2)}
 .sidebar-footer button:hover{border-color:var(--primary);color:var(--primary)}
@@ -287,7 +287,15 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 .login-card .editor-field{text-align:left}
 .setup-note{background:var(--bg);border-radius:var(--radius);padding:.85rem;font-size:.78rem;color:var(--text2);text-align:left;margin-top:1.25rem;line-height:1.6}
 .setup-note code{background:#e5e7eb;padding:.1rem .3rem;border-radius:3px;font-size:.9em}
-@media(max-width:768px){.sidebar{position:absolute;z-index:100;height:100%;transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.main-body{padding:1rem}.editor-row{grid-template-columns:1fr}.art-title{font-size:1.5rem}.menu-toggle{display:inline-flex!important}.src-hint{display:none}.src-float{max-width:94vw}.src-wrap{max-height:340px}.mk-chip{max-width:200px}.fmt-hint{display:none}}
+#readerPage{position:fixed;inset:0;overflow-y:auto;background:var(--bg);z-index:500}
+.reader-bar{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);z-index:10}
+.reader-bar-in{max-width:860px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.reader-logo{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:.5rem}
+.reader-ro{font-size:.73rem;color:var(--text2);background:var(--bg);border:1px solid var(--border);padding:.2rem .65rem;border-radius:12px;white-space:nowrap}
+.reader-wrap{max-width:860px;margin:0 auto;padding:2rem 1.5rem 4rem}
+.reader-foot{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--text2);font-size:.78rem;text-align:center}
+@media print{#readerPage{position:static;overflow:visible}.reader-bar{display:none}body{overflow:visible;height:auto}}
+@media(max-width:768px){.sidebar{position:absolute;z-index:100;height:100%;transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.main-body{padding:1rem}.editor-row{grid-template-columns:1fr}.art-title{font-size:1.5rem}.menu-toggle{display:inline-flex!important}.src-hint{display:none}.src-float{max-width:94vw}.src-wrap{max-height:340px}.mk-chip{max-width:200px}.fmt-hint{display:none}.reader-wrap{padding:1.25rem 1rem 3rem}}
 .menu-toggle{display:none}
 </style>
 </head>
@@ -420,7 +428,7 @@ const fmt=iso=>iso?new Date(iso).toLocaleString('ru-RU',{day:'2-digit',month:'2-
 const cats=()=>db.categories.filter(c=>!c.deleted);
 const arts=()=>db.articles.filter(a=>!a.deleted);
 const artsOf=id=>arts().filter(a=>a.categoryId===id);
-function toast(msg,type='success'){const t=document.createElement('div');t.className='toast '+type;t.innerHTML=(type==='success'?'✅':type==='error'?'❌':type==='warn'?'⚠️':'ℹ️')+' '+esc(msg);document.body.appendChild(t);setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(()=>t.remove(),300)},2600)}
+function toast(msg,type='success'){const t=document.createElement('div');t.className='toast '+type;t.innerHTML=(type==='success'?'✅':type==='error'?'❌':type==='warn'?'⚠️':'ℹ️')+' '+esc(msg);document.body.appendChild(t);setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(()=>t.remove(),300)},3200)}
 function setSync(state,text){const d=document.getElementById('syncDot'),t=document.getElementById('syncText');d.className='sync-dot '+state;t.textContent=text}
 
 function cacheSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(db))}catch(e){}}
@@ -935,6 +943,118 @@ function toolbarHtml(h,A){
   </div>`;
 }
 
+/* ═══════════ ССЫЛКА «ТОЛЬКО ЧТЕНИЕ» (снимок статьи в URL) ═══════════ */
+function lzwEnc(bytes){
+  const dict=new Map();for(let i=0;i<256;i++)dict.set(String.fromCharCode(i),i);
+  let next=256,w='';const codes=[];
+  for(let i=0;i<bytes.length;i++){
+    const c=String.fromCharCode(bytes[i]),wc=w+c;
+    if(dict.has(wc)){w=wc;continue}
+    codes.push(dict.get(w));
+    if(next<65536)dict.set(wc,next++);
+    w=c;
+  }
+  if(w!=='')codes.push(dict.get(w));
+  const out=new Uint8Array(codes.length*2);
+  for(let i=0;i<codes.length;i++){out[i*2]=codes[i]&255;out[i*2+1]=codes[i]>>8}
+  return out;
+}
+function lzwDec(bytes){
+  if(bytes.length%2)return null;
+  const n=bytes.length/2;if(!n)return new Uint8Array(0);
+  const dict=[];for(let i=0;i<256;i++)dict[i]=String.fromCharCode(i);
+  let next=256;
+  const first=dict[bytes[0]|(bytes[1]<<8)];
+  if(first===undefined)return null;
+  let w=first;const parts=[first];
+  for(let i=1;i<n;i++){
+    const k=bytes[i*2]|(bytes[i*2+1]<<8);
+    let entry;
+    if(k<dict.length&&dict[k]!==undefined)entry=dict[k];
+    else if(k===next&&next<65536)entry=w+w[0];
+    else return null;
+    parts.push(entry);
+    if(next<65536)dict[next++]=w+entry[0];
+    w=entry;
+  }
+  const s=parts.join('');
+  const out=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++)out[i]=s.charCodeAt(i)&255;
+  return out;
+}
+function b64uEnc(u8){let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64uDec(str){let s=str.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8}
+function buildShareLink(a){
+  const cat=cats().find(c=>c.id===a.categoryId);
+  const payload={v:1,t:a.title,d:a.description||'',g:a.tags||[],s:a.status,u:a.updatedAt,e:a.editor||a.author||'',c:cat?{n:cat.name,i:cat.icon||'📁'}:null,b:(a.blocks||[]).map(b=>({y:b.type,c:b.content||'',p:b.cap||''}))};
+  const raw=new TextEncoder().encode(JSON.stringify(payload));
+  const z=lzwEnc(raw);
+  const useZ=z.length<raw.length;
+  return location.href.split('#')[0]+'#read='+(useZ?'z':'r')+'.'+b64uEnc(useZ?z:raw);
+}
+function fallbackCopy(text,done){
+  const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done()}catch(e){prompt('Скопируйте ссылку вручную (Ctrl+C):',text)}
+  ta.remove();
+}
+function copyShareLink(id){
+  const a=arts().find(x=>x.id===id);if(!a)return;
+  if(!(a.blocks||[]).length){toast('Статья пустая — нечего отправлять','warn');return}
+  const link=buildShareLink(a);
+  const size=link.length<1024?link.length+' симв.':Math.round(link.length/1024)+' КБ';
+  const done=()=>{
+    let msg='Ссылка скопирована ('+size+') — статья откроется только для чтения',type='success';
+    if(link.length>8000){msg='Ссылка скопирована, но длинная ('+size+'): мессенджер может обрезать — лучше отправить почтой';type='warn'}
+    if(location.protocol==='file:')msg+='. Файл открыт локально — ссылка работает на этом компьютере';
+    toast(msg,type);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done).catch(()=>fallbackCopy(link,done));
+  else fallbackCopy(link,done);
+}
+function parseReaderHash(){
+  const h=location.hash;
+  if(h.indexOf('#read=')!==0)return null;
+  try{
+    const body=h.slice(6),dot=body.indexOf('.');
+    if(dot<1)return null;
+    const mode=body.slice(0,dot),data=body.slice(dot+1);
+    const bytes=b64uDec(data);
+    const raw=mode==='z'?lzwDec(bytes):bytes;
+    if(!raw)return null;
+    const p=JSON.parse(new TextDecoder().decode(raw));
+    if(!p||!p.t||!Array.isArray(p.b))return null;
+    return p;
+  }catch(e){return null}
+}
+function readerShell(inner){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='none';
+  let r=document.getElementById('readerPage');
+  if(!r){r=document.createElement('div');r.id='readerPage';document.body.appendChild(r)}
+  r.innerHTML='<div class="reader-bar"><div class="reader-bar-in"><span class="reader-logo">📚 База знаний</span><span class="reader-ro">👁 Только чтение</span></div></div>'+inner;
+  return r;
+}
+function renderReader(p){
+  const blocks=p.b.filter(b=>b&&BT[b.y]).map(b=>({id:uid(),type:b.y,content:b.c||'',cap:b.p||''}));
+  const html=`<div class="reader-wrap">
+    <div class="art-header">
+      <div style="margin-bottom:.6rem;display:flex;gap:.4rem;flex-wrap:wrap"><span class="badge ${p.s==='published'?'published':'draft'}">${p.s==='published'?'✅ Опубликовано':'📝 Черновик'}</span>${p.c?`<span class="tag">${esc(p.c.i||'📁')} ${esc(p.c.n||'')}</span>`:''}</div>
+      <h1 class="art-title">${esc(p.t)}</h1>
+      ${p.d?`<p class="art-desc">${esc(p.d)}</p>`:''}
+      <div class="art-meta">${(p.g||[]).length?`<div>${p.g.map(t=>`<span class="tag">🏷️ ${esc(t)}</span>`).join(' ')}</div>`:''}${p.u?`<span>🕐 ${fmt(p.u)}</span>`:''}${p.e?`<span>👤 ${esc(p.e)}</span>`:''}</div>
+    </div>
+    ${blocks.length?blocks.map(blockView).join(''):'<div class="empty-state" style="height:auto;padding:2.5rem"><div class="empty-icon">📭</div><p>Статья пустая</p></div>'}
+    <div class="reader-foot">Снимок статьи из командной базы знаний · открыт по ссылке только для чтения</div>
+  </div>`;
+  readerShell(html);
+  document.title=p.t+' — База знаний';
+}
+function renderReaderError(){
+  readerShell(`<div class="reader-wrap"><div class="empty-state" style="height:auto;padding:4rem 1rem"><div class="empty-icon">🔗</div><h2>Ссылка не открылась</h2><p>Похоже, ссылка повреждена или обрезана при пересылке — так бывает с очень длинными ссылками в мессенджерах. Попросите отправить её ещё раз целиком, лучше по почте.</p></div></div>`);
+  document.title='Ссылка повреждена — База знаний';
+}
+
 /* ═══════════ РУЧНЫЕ БЛОКИ ═══════════ */
 function addBlock(type){ui.blocks.push({id:uid(),type,content:''});renderBlocks();updateMarkUI();touchDraft();setTimeout(()=>{const ts=document.querySelectorAll('#blocksList textarea');const l=ts[ts.length-1];if(l){l.focus();l.scrollIntoView({behavior:'smooth',block:'center'})}},50)}
 function updBlock(id,v){const b=ui.blocks.find(x=>x.id===id);if(b)b.content=v;delete selCache['ta-'+id];touchDraft();if(ui.previewOpen)renderPreview()}
@@ -964,7 +1084,7 @@ function pickImage(ev,bid){const f=ev.target.files&&ev.target.files[0];if(f)proc
 function dropImage(ev,bid){const f=ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f)processImage(f,bid)}
 function clearImage(bid){const b=ui.blocks.find(x=>x.id===bid);if(b){b.content='';b.cap='';renderBlocks();touchDraft()}}
 function updCap(bid,v){const b=ui.blocks.find(x=>x.id===bid);if(b)b.cap=v;touchDraft()}
-function openLightbox(src){const d=document.createElement('div');d.className='img-lightbox';d.innerHTML='<img src="'+src+'">';d.onclick=()=>d.remove();document.body.appendChild(d)}
+function openLightbox(src){const d=document.createElement('div');d.className='img-lightbox';d.innerHTML='<img src="'+escAttr(src)+'">';d.onclick=()=>d.remove();document.body.appendChild(d)}
 function processImage(file,bid){
   if(!file.type||!file.type.startsWith('image/')){toast('Это не изображение','error');return}
   const reader=new FileReader();
@@ -1046,7 +1166,7 @@ function blockEditorBody(b){
         <input type="file" id="file-${b.id}" accept="image/*" style="display:none" onchange="pickImage(event,'${b.id}')">
       </div>`;
     }
-    return `<div class="img-edit-wrap"><img src="${b.content}" alt="">
+    return `<div class="img-edit-wrap"><img src="${escAttr(b.content)}" alt="">
       <div class="img-tools">
         <input class="img-cap" value="${escAttr(b.cap||'')}" placeholder="Подпись к изображению" oninput="updCap('${b.id}',this.value)">
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('file2-${b.id}').click()">🔄 Заменить</button>
@@ -1162,9 +1282,10 @@ function renderWelcome(c){
   c.innerHTML=`<div class="empty-state"><div class="empty-icon">📚</div><h2>Командная база знаний</h2>
   <p>${cats().length?`Категорий: ${cats().length} · Статей: ${arts().length}. Выберите раздел слева.`:'Создайте первую категорию, чтобы начать документацию. Все изменения увидят ваши коллеги.'}</p>
   <button class="btn btn-primary" onclick="openCatModal()">📁 Создать категорию</button>
-  <div style="margin-top:2.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.85rem;max-width:660px;width:100%">
+  <div style="margin-top:2.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.85rem;max-width:760px;width:100%">
     <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">🏷️</div><strong style="display:block;font-size:.9rem">Разметка на месте</strong><small style="color:var(--text2)">Выделил → пометил типом прямо в тексте</small></div>
     <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">🎨</div><strong style="display:block;font-size:.9rem">Шрифт · размер · цвет</strong><small style="color:var(--text2)">Панель формата + Ctrl+B / I / U</small></div>
+    <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">🔗</div><strong style="display:block;font-size:.9rem">Ссылка на статью</strong><small style="color:var(--text2)">Открывается только для чтения, без входа</small></div>
     <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">🗄️</div><strong style="display:block;font-size:.9rem">Исходник хранится</strong><small style="color:var(--text2)">Сохраняется скрыто, в статье не виден</small></div>
   </div></div>`;
 }
@@ -1176,7 +1297,7 @@ function renderCatView(c,bc,ha){
   if(!a.length){c.innerHTML=`<div class="empty-state"><div class="empty-icon">📄</div><h2>Пока пусто</h2><p>Создайте первую статью в категории «${esc(cat.name)}»</p><button class="btn btn-primary" onclick="createArticle('${cat.id}')">➕ Создать статью</button></div>`;return}
   c.innerHTML=`<div class="wrap"><h1 style="font-size:1.85rem;margin-bottom:.35rem">${cat.icon} ${esc(cat.name)}</h1><p style="color:var(--text2);margin-bottom:1.5rem">Статей: ${a.length}</p>
   ${a.map(x=>`<div class="card" onclick="openArticle('${x.id}')">
-    <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap"><div class="card-title" style="margin:0">${esc(x.title)}</div><span class="badge ${x.status}">${x.status==='published'?'Опубликовано':'Черновик'}</span></div>
+    <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap"><div class="card-title" style="margin:0">${esc(x.title)}</div><span class="badge ${x.status}">${x.status==='published'?'Опубликовано':'Черновик'}</span><button class="icon-btn" style="margin-left:auto" onclick="event.stopPropagation();copyShareLink('${x.id}')" title="Скопировать ссылку только для чтения">🔗</button></div>
     ${x.description?`<div style="color:var(--text2);font-size:.875rem;margin-top:.3rem">${esc(x.description)}</div>`:''}
     <div class="card-sub" style="margin-top:.45rem">🕐 ${fmt(x.updatedAt)}${x.editor?' · 👤 '+esc(x.editor):''}${(x.tags||[]).length?' · '+x.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join(' '):''}</div>
   </div>`).join('')}</div>`;
@@ -1185,7 +1306,7 @@ function renderArtView(c,bc,ha){
   const a=arts().find(x=>x.id===ui.artId);if(!a){ui.view='welcome';renderMain();return}
   const cat=cats().find(x=>x.id===a.categoryId);
   bc.innerHTML=`<span onclick="goHome()">🏠</span><span class="separator">/</span>${cat?`<span onclick="openCat('${cat.id}')">${cat.icon} ${esc(cat.name)}</span><span class="separator">/</span>`:''}<span class="current">${esc(a.title)}</span>`;
-  ha.innerHTML=`<button class="btn btn-secondary btn-sm" onclick="exportPdfArticle('${a.id}')">🖨️ PDF</button><button class="btn btn-primary btn-sm" onclick="openEditor('${a.id}')">✏️ Редактировать</button><button class="btn btn-danger btn-sm" onclick="deleteArticle('${a.id}')">🗑️</button>`;
+  ha.innerHTML=`<button class="btn btn-secondary btn-sm" onclick="copyShareLink('${a.id}')" title="Скопировать ссылку: статья откроется только для чтения, без входа">🔗 Ссылка</button><button class="btn btn-secondary btn-sm" onclick="exportPdfArticle('${a.id}')">🖨️ PDF</button><button class="btn btn-primary btn-sm" onclick="openEditor('${a.id}')">✏️ Редактировать</button><button class="btn btn-danger btn-sm" onclick="deleteArticle('${a.id}')">🗑️</button>`;
   c.innerHTML=`<div class="wrap"><div class="art-header">
     <div style="margin-bottom:.6rem"><span class="badge ${a.status}">${a.status==='published'?'✅ Опубликовано':'📝 Черновик'}</span></div>
     <h1 class="art-title">${esc(a.title)}</h1>
@@ -1211,7 +1332,7 @@ function blockView(b){
     case'success':return `<div class="block b-ok"><span>✅</span><div class="alert-c">${inlineFmt(b.content)}</div></div>`;
     case'list':return `<div class="block b-list"><ul>${(b.content||'').split('\n').filter(l=>l.trim()).map(l=>`<li>${inlineFmt(l)}</li>`).join('')}</ul></div>`;
     case'table':return `<div class="block b-table">${tableHtml(b.content)}</div>`;
-    case'image':return b.content?`<div class="block b-img"><figure><img src="${b.content}" onclick="openLightbox(this.src)" alt="">${b.cap?`<figcaption>${esc(b.cap)}</figcaption>`:''}</figure></div>`:'';
+    case'image':return b.content?`<div class="block b-img"><figure><img src="${escAttr(b.content)}" onclick="openLightbox(this.src)" alt="">${b.cap?`<figcaption>${esc(b.cap)}</figcaption>`:''}</figure></div>`:'';
     default:return'';
   }
 }
@@ -1294,8 +1415,8 @@ function renderSearch(c){
   const res=doSearch();
   if(!res.length){c.innerHTML=`<div class="wrap"><h2 style="margin-bottom:1.25rem">Поиск: «${esc(ui.q)}»</h2><div class="empty-state" style="height:auto;padding:2.5rem"><div class="empty-icon">🔍</div><h3>Ничего не найдено</h3><p>Попробуйте другой запрос</p></div></div>`;return}
   c.innerHTML=`<div class="wrap"><h2 style="margin-bottom:1.25rem">Найдено: ${res.length}</h2>${res.map(r=>`<div class="card" onclick="openArticle('${r.a.id}')">
-    <div class="card-title">${hl(r.a.title)}</div>
-    <div class="card-sub">${r.cat?r.cat.icon+' '+esc(r.cat.name):'Без категории'} · <span class="badge ${r.a.status}" style="font-size:.68rem">${r.a.status==='published'?'Опубликовано':'Черновик'}</span></div>
+    <div style="display:flex;align-items:center;gap:.5rem"><div class="card-title" style="margin:0;flex:1">${hl(r.a.title)}</div><button class="icon-btn" onclick="event.stopPropagation();copyShareLink('${r.a.id}')" title="Скопировать ссылку только для чтения">🔗</button></div>
+    <div class="card-sub" style="margin-top:.3rem">${r.cat?r.cat.icon+' '+esc(r.cat.name):'Без категории'} · <span class="badge ${r.a.status}" style="font-size:.68rem">${r.a.status==='published'?'Опубликовано':'Черновик'}</span></div>
     ${r.snip?`<div class="card-snip">${hl(r.snip)}</div>`:''}
     ${(r.a.tags||[]).length?`<div style="margin-top:.4rem">${r.a.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join(' ')}</div>`:''}
   </div>`).join('')}</div>`;
@@ -1317,6 +1438,7 @@ function closeModal(id){document.getElementById(id).classList.remove('active')}
 window.onclick=e=>{if(e.target.classList?.contains('modal'))e.target.classList.remove('active')};
 document.addEventListener('mousedown',e=>{const f=document.getElementById('srcFloat');if(f&&f.style.display!=='none'&&!(e.target.closest&&e.target.closest('#srcFloat')))hideSrcFloat()});
 document.addEventListener('keydown',e=>{
+  if(document.getElementById('readerPage')){if(e.key==='Escape')document.querySelectorAll('.img-lightbox').forEach(l=>l.remove());return}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'&&ui.view==='editor'){e.preventDefault();saveArticle();return}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'){e.preventDefault();document.getElementById('searchInput').focus();return}
   if(ui.view==='editor'&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='KeyB'||e.code==='KeyI'||e.code==='KeyU')){
@@ -1329,17 +1451,23 @@ document.addEventListener('keydown',e=>{
 });
 let rzTimer=null;
 window.addEventListener('resize',()=>{clearTimeout(rzTimer);rzTimer=setTimeout(()=>{if(ui.view==='editor'){srcGrow();hideSrcFloat()}},150)});
+window.addEventListener('hashchange',()=>{const isRead=location.hash.indexOf('#read=')===0,wasRead=!!document.getElementById('readerPage');if(isRead||wasRead)location.reload()});
 window.addEventListener('beforeunload',e=>{if(ui.view==='editor'||g.dirty){e.preventDefault();e.returnValue=''}});
 
 /* ═══════════ СТАРТ ═══════════ */
 cfgLoad();cacheLoad();
 document.getElementById('srcFloat').innerHTML=SRC_TYPES.map((k,i)=>`<button type="button" onclick="tagSelection('${k}')" title="Alt+${i+1}">${BT[k].i} ${BT[k].l}</button>`).join('')+'<button type="button" class="clr" onclick="clearSelectionMarks()" title="Снять разметку в выделении">✕ Снять</button>';
 document.getElementById('mainBody').addEventListener('scroll',hideSrcFloat);
-(function(){
-  const st=sessionStorage.getItem('kb_token'),su=sessionStorage.getItem('kb_user');
-  if(st&&su&&/^[^.]+\.\d+\.[0-9a-f]+$/.test(st)){g.token=st;try{g.user=JSON.parse(su)}catch(e){g.user={login:'user'}};enterApp()}
-  else{sessionStorage.removeItem('kb_token');sessionStorage.removeItem('kb_user');showLogin()}
-})();
+if(location.hash.indexOf('#read=')===0){
+  const p=parseReaderHash();
+  if(p)renderReader(p);else renderReaderError();
+}else{
+  (function(){
+    const st=sessionStorage.getItem('kb_token'),su=sessionStorage.getItem('kb_user');
+    if(st&&su&&/^[^.]+\.\d+\.[0-9a-f]+$/.test(st)){g.token=st;try{g.user=JSON.parse(su)}catch(e){g.user={login:'user'}};enterApp()}
+    else{sessionStorage.removeItem('kb_token');sessionStorage.removeItem('kb_user');showLogin()}
+  })();
+}
 </script>
 </body>
 </html>
