@@ -79,6 +79,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .btn-success{background:var(--success);color:#fff}.btn-success:hover{background:#059669}
 .btn-sm{padding:.35rem .7rem;font-size:.78rem}
 .main-body{flex:1;overflow-y:auto;padding:2rem}
+.load-box{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:5rem 1rem;color:var(--text2);font-size:.9rem}
+.spinner{width:34px;height:34px;border:3px solid #e0e7ff;border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--text2)}
 .empty-icon{font-size:3.5rem;margin-bottom:1rem;opacity:.3}
 .empty-state h2{color:var(--text);margin-bottom:.5rem;font-size:1.4rem}
@@ -279,7 +282,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 mark{background:#fef08a;padding:0 2px;border-radius:2px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:1rem}
 .modal.active{display:flex}
-.modal-c{background:#fff;border-radius:12px;width:100%;max-width:540px;padding:1.6rem;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
+.modal-c{background:#fff;border-radius:12px;width:100%;max-width:560px;padding:1.6rem;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
 .modal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem}
 .modal-h h3{font-size:1.15rem}
 .modal-x{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text2);line-height:1}
@@ -289,6 +292,20 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 .em-opt{font-size:1.25rem;padding:.35rem;border:2px solid transparent;border-radius:6px;cursor:pointer;background:var(--bg)}
 .em-opt:hover{transform:scale(1.12)}
 .em-opt.sel{border-color:var(--primary);background:var(--primary-light)}
+.role-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.role-card{display:flex;flex-direction:column;gap:.3rem;text-align:left;padding:.6rem .65rem;border:2px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;font-family:inherit;color:var(--text);transition:all .15s}
+.role-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.role-card .rc-top{display:flex;align-items:center;gap:.35rem;font-size:.82rem}
+.role-card .rc-i{font-size:1rem}
+.role-card small{font-size:.68rem;color:var(--text2);line-height:1.4}
+.role-card .rc-check{margin-left:auto;opacity:0;font-weight:800}
+.role-card.sel .rc-check{opacity:1}
+.role-card.viewer.sel{border-color:var(--read);background:var(--read-light)}
+.role-card.viewer.sel .rc-check{color:var(--read)}
+.role-card.user.sel{border-color:var(--success);background:#ecfdf5}
+.role-card.user.sel .rc-check{color:#047857}
+.role-card.admin.sel{border-color:var(--primary);background:var(--primary-light)}
+.role-card.admin.sel .rc-check{color:var(--primary)}
 .role-legend{display:grid;gap:.4rem;font-size:.76rem;color:var(--text2);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.65rem .75rem;margin-bottom:1rem}
 .u-row{display:flex;align-items:center;gap:.45rem;padding:.5rem .6rem;border:1px solid var(--border);border-radius:8px;margin-bottom:.35rem;background:#fff;flex-wrap:wrap}
 .u-ava{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--primary),#7c3aed);flex-shrink:0}
@@ -305,8 +322,8 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 .login-card .editor-field{text-align:left}
 .setup-note{background:var(--bg);border-radius:var(--radius);padding:.85rem;font-size:.78rem;color:var(--text2);text-align:left;margin-top:1.25rem;line-height:1.6}
 .setup-note code{background:#e5e7eb;padding:.1rem .3rem;border-radius:3px;font-size:.9em}
-.link-note{background:var(--read-light);border:1px solid #a5f3fc;color:#0e7490;border-radius:var(--radius);padding:.7rem .85rem;font-size:.79rem;text-align:left;margin-bottom:1.1rem;line-height:1.55}
-@media(max-width:768px){.sidebar{position:absolute;z-index:100;height:100%;transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.main-body{padding:1rem}.editor-row{grid-template-columns:1fr}.art-title{font-size:1.5rem}.menu-toggle{display:inline-flex!important}.src-hint{display:none}.src-float{max-width:94vw}.src-wrap{max-height:340px}.mk-chip{max-width:200px}.fmt-hint{display:none}.ro-bar{padding:.5rem 1rem;font-size:.74rem}.main-header{padding:.7rem 1rem}}
+.link-note{background:var(--read-light);border:1px solid #a5f3fc;color:#0e7490;border-radius:var(--radius);padding:.7rem .85rem;font-size:.79rem;text-align:left;line-height:1.55}
+@media(max-width:768px){.sidebar{position:absolute;z-index:100;height:100%;transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.main-body{padding:1rem}.editor-row{grid-template-columns:1fr}.role-pick{grid-template-columns:1fr}.art-title{font-size:1.5rem}.menu-toggle{display:inline-flex!important}.src-hint{display:none}.src-float{max-width:94vw}.src-wrap{max-height:340px}.mk-chip{max-width:200px}.fmt-hint{display:none}.ro-bar{padding:.5rem 1rem;font-size:.74rem}.main-header{padding:.7rem 1rem}}
 .menu-toggle{display:none}
 </style>
 </head>
@@ -317,7 +334,7 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
     <div style="font-size:3rem;margin-bottom:.5rem">📚</div>
     <h1>База знаний команды</h1>
     <p>Войдите по учётной записи, которую выдал администратор</p>
-    <div id="loginHint" class="link-note" style="display:none">🔗 Вы открыли ссылку на статью. Войдите — статья откроется сразу после входа. Для просмотра без права правок администратор выдаёт роль «👁️ Читатель».</div>
+    <div id="loginHint" class="link-note" style="display:none;margin-bottom:1.1rem">🔗 Вы открыли ссылку на статью. Войдите — статья откроется сразу после входа. Для просмотра без права правок администратор выдаёт роль «👁️ Читатель».</div>
     <div class="editor-field"><label>Логин</label><input id="loginLogin" autocomplete="username" placeholder="ivan"></div>
     <div class="editor-field"><label>Пароль</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••" onkeypress="if(event.key==='Enter')doLogin()"></div>
     <div id="loginError" style="color:var(--danger);font-size:.85rem;margin-bottom:.75rem;display:none;text-align:left"></div>
@@ -391,9 +408,9 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 <div class="modal" id="usersModal"><div class="modal-c">
   <div class="modal-h"><h3>👥 Учётные записи</h3><button class="modal-x" onclick="closeModal('usersModal')">&times;</button></div>
   <div class="role-legend">
-    <div><span class="role-badge admin">🛡️ Администратор</span> — статьи, категории и учётные записи</div>
-    <div><span class="role-badge user">✏️ Редактор</span> — создаёт и редактирует статьи</div>
     <div><span class="role-badge viewer">👁️ Читатель</span> — только чтение, поиск, копирование команд и PDF</div>
+    <div><span class="role-badge user">✏️ Редактор</span> — создаёт и редактирует статьи и категории</div>
+    <div><span class="role-badge admin">🛡️ Администратор</span> — плюс управление учётными записями и ролями</div>
   </div>
   <div id="usersList" style="margin-bottom:1rem"></div>
   <div class="editor-field"><label>Новый пользователь</label></div>
@@ -401,23 +418,18 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
     <div class="editor-field"><label>Логин</label><input id="nuLogin" placeholder="ivan"></div>
     <div class="editor-field"><label>Имя</label><input id="nuName" placeholder="Иван Петров"></div>
   </div>
-  <div class="editor-row">
-    <div class="editor-field"><label>Пароль</label><input id="nuPass" placeholder="минимум 4 символа"></div>
-    <div class="editor-field"><label>Роль</label><select id="nuRole"><option value="viewer">👁️ Читатель — только чтение</option><option value="user">✏️ Редактор</option><option value="admin">🛡️ Администратор</option></select></div>
-  </div>
+  <div class="editor-field"><label>Пароль <span class="hint">минимум 4 символа</span></label><input id="nuPass" placeholder="••••••"></div>
+  <div class="editor-field"><label>Роль</label><input type="hidden" id="nuRole" value="viewer"><div class="role-pick" id="nuRolePick"></div></div>
   <div class="modal-f"><button class="btn btn-secondary" onclick="closeModal('usersModal')">Закрыть</button><button class="btn btn-primary" onclick="addUser()">➕ Создать</button></div>
 </div></div>
 
 <div class="modal" id="roleModal"><div class="modal-c">
-  <div class="modal-h"><h3>🔁 Сменить роль</h3><button class="modal-x" onclick="closeModal('roleModal')">&times;</button></div>
-  <input type="hidden" id="roleLogin"><input type="hidden" id="roleName">
-  <div class="alert-banner"><span>⚠️</span><div style="flex:1">Учётная запись будет пересоздана с новой ролью: пароль изменится, пользователю нужно войти заново. Статьи и категории не затрагиваются.</div></div>
+  <div class="modal-h"><h3>🔁 Роль пользователя</h3><button class="modal-x" onclick="closeModal('roleModal')">&times;</button></div>
+  <input type="hidden" id="roleLogin"><input type="hidden" id="roleNew" value="viewer">
   <div class="editor-field"><label>Пользователь</label><input id="roleWho" readonly></div>
-  <div class="editor-row">
-    <div class="editor-field"><label>Новая роль</label><select id="roleNew"><option value="viewer">👁️ Читатель</option><option value="user">✏️ Редактор</option><option value="admin">🛡️ Администратор</option></select></div>
-    <div class="editor-field"><label>Новый пароль</label><input id="rolePass" placeholder="минимум 4 символа"></div>
-  </div>
-  <div class="modal-f"><button class="btn btn-secondary" onclick="closeModal('roleModal')">Отмена</button><button class="btn btn-primary" onclick="applyRoleChange()">💾 Применить</button></div>
+  <div class="editor-field"><label>Выберите роль</label><div class="role-pick" id="rolePick"></div></div>
+  <div class="link-note">Роль хранится в общей базе и применяется сразу: у пользователя интерфейс переключится в течение нескольких секунд. Пересоздавать учётную запись и менять пароль не нужно.</div>
+  <div class="modal-f"><button class="btn btn-secondary" onclick="closeModal('roleModal')">Отмена</button><button class="btn btn-primary" onclick="applyRoleChange()">💾 Применить роль</button></div>
 </div></div>
 
 <div id="srcFloat" class="src-float" style="display:none" onmousedown="event.preventDefault()"></div>
@@ -426,12 +438,13 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 /* ═══════════ WEB APP URL ИЗ APPS SCRIPT ═══════════ */
 const API_URL = 'https://script.google.com/macros/s/AKfycbz9wSaVF_vwmScD0bxxRyMgY5ffBDkisSIsV-s69A7Jmm4zWEAyB6I2DffjhoVU-9ZZ5Q/exec';
 
-const LS_KEY='kb_cache_v2',LS_CFG='kb_config_v2',DRAFT_KEY='kb_draft_v2';
+const LS_KEY='kb_cache_v2',LS_CFG='kb_config_v2',DRAFT_KEY='kb_draft_v2',SYS_ROLES='sys-roles-v1';
 const EMOJIS=['📁','🖥️','🌐','🔧','🔐','📷','🎤','💾','📋','⚙️','🐛','📖','🚀','💡','🔌','🖨️','📡','🗄️'];
 const BT={heading:{l:'Заголовок',i:'🔤'},paragraph:{l:'Текст',i:'📝'},command:{l:'Команда',i:'💻'},warning:{l:'Внимание',i:'⚠️'},info:{l:'Инфо',i:'ℹ️'},success:{l:'Совет',i:'✅'},list:{l:'Список',i:'📋'},table:{l:'Таблица',i:'📊'},image:{l:'Картинка',i:'🖼️'}};
 const SRC_TYPES=['heading','command','info','paragraph','warning','success','list'];
 const TEXT_TYPES=['heading','paragraph','command','warning','info','success','list'];
 const ROLES={admin:{l:'Администратор',i:'🛡️',cls:'admin'},user:{l:'Редактор',i:'✏️',cls:'user'},viewer:{l:'Читатель',i:'👁️',cls:'viewer'}};
+const ROLE_DESC={viewer:'Только просмотр, поиск, копирование команд и PDF',user:'Создаёт и редактирует статьи и категории',admin:'Плюс пользователи, роли и настройки'};
 const COLORS={red:'#dc2626',green:'#059669',blue:'#2563eb',orange:'#d97706',purple:'#7c3aed',gray:'#6b7280'};
 const FONTS={
  arial:{l:'Arial',v:'Arial,Helvetica,sans-serif'},
@@ -457,7 +470,7 @@ const now=()=>new Date().toISOString();
 const esc=t=>{if(!t)return'';const d=document.createElement('div');d.textContent=t;return d.innerHTML};
 const escAttr=t=>esc(t).replace(/"/g,'&quot;');
 const fmt=iso=>iso?new Date(iso).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-const cats=()=>db.categories.filter(c=>!c.deleted);
+const cats=()=>db.categories.filter(c=>!c.deleted&&!c.system);
 const arts=()=>db.articles.filter(a=>!a.deleted);
 const artsOf=id=>arts().filter(a=>a.categoryId===id);
 const roleOf=()=>ROLES[g.user?.role]||ROLES.user;
@@ -477,6 +490,48 @@ function cacheSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(db))}catch(e
 function cacheLoad(){try{const r=localStorage.getItem(LS_KEY);if(r){const p=JSON.parse(r);db.categories=p.categories||[];db.articles=p.articles||[]}}catch(e){}}
 function cfgSave(){localStorage.setItem(LS_CFG,JSON.stringify(cfg))}
 function cfgLoad(){try{const r=localStorage.getItem(LS_CFG);if(r)cfg={...cfg,...JSON.parse(r)}}catch(e){}}
+
+/* ═══════════ РОЛИ: хранятся в общей базе ═══════════ */
+function roleMap(){const r=db.categories.find(c=>c.id===SYS_ROLES);return (r&&r.map)||{}}
+function rolesRec(){
+  let r=db.categories.find(c=>c.id===SYS_ROLES);
+  if(!r){r={id:SYS_ROLES,system:true,name:'Роли доступа',icon:'🔐',map:{},createdAt:now(),updatedAt:now()};db.categories.push(r)}
+  if(!r.map)r.map={};
+  return r;
+}
+function effRole(login,base){
+  if(login==='admin')return 'admin';
+  const m=roleMap();
+  if(ROLES[m[login]])return m[login];
+  return ROLES[base]?base:'user';
+}
+function setRole(login,role){const r=rolesRec();r.map[login]=role;r.updatedAt=now();markDirty()}
+function dropRole(login){const r=db.categories.find(c=>c.id===SYS_ROLES);if(r&&r.map&&r.map[login]){delete r.map[login];r.updatedAt=now()}}
+function paintChrome(){
+  if(!g.user)return;
+  const r=roleOf();
+  document.getElementById('userName').textContent=g.user.name||g.user.login;
+  document.getElementById('userAvatar').textContent=((g.user.name||g.user.login||'?')[0]||'?').toUpperCase();
+  document.getElementById('userRole').innerHTML=`<span class="role-badge ${r.cls}">${r.i} ${r.l}</span>`;
+  document.getElementById('userChip').classList.toggle('readonly',!canEdit());
+  document.getElementById('roBar').style.display=canEdit()?'none':'flex';
+  document.getElementById('usersBtn').style.display=isAdmin()?'inline-flex':'none';
+}
+function applyMyRole(silent){
+  if(!g.user)return;
+  const eff=effRole(g.user.login,g.user.role),changed=eff!==g.user.role;
+  if(changed){
+    g.user.role=eff;
+    sessionStorage.setItem('kb_user',JSON.stringify(g.user));
+    if(!canEdit()&&ui.view==='editor'){clearDraft();ui.view=ui.artId?'article':'welcome'}
+  }
+  paintChrome();
+  if(changed){
+    renderFooter();renderSidebar();
+    if(ui.view!=='editor')renderMain();
+    if(!silent)toast('Ваша роль обновлена: '+roleOf().l,'info');
+  }
+}
 
 /* ═══════════ ВЫДЕЛЕНИЕ ═══════════ */
 function cacheSel(id){const ta=document.getElementById(id);if(ta&&ta.selectionEnd>ta.selectionStart)selCache[id]={s:ta.selectionStart,e:ta.selectionEnd}}
@@ -527,15 +582,12 @@ async function api(action,extra){
 function enterApp(){
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('app').style.display='flex';
-  const r=roleOf();
-  document.getElementById('userName').textContent=g.user.name||g.user.login;
-  document.getElementById('userAvatar').textContent=((g.user.name||g.user.login||'?')[0]||'?').toUpperCase();
-  document.getElementById('userRole').innerHTML=`<span class="role-badge ${r.cls}">${r.i} ${r.l}</span>`;
-  document.getElementById('userChip').classList.toggle('readonly',!canEdit());
-  document.getElementById('roBar').style.display=canEdit()?'none':'flex';
-  document.getElementById('usersBtn').style.display=isAdmin()?'inline-flex':'none';
-  cfgLoad();cacheLoad();renderFooter();renderSidebar();renderMain();
-  syncNow(true).then(openPendingArticle);
+  cfgLoad();cacheLoad();
+  applyMyRole(true);renderFooter();renderSidebar();
+  document.getElementById('mainBody').innerHTML='<div class="load-box"><div class="spinner"></div><div>Загружаю базу знаний…</div></div>';
+  document.getElementById('breadcrumbs').innerHTML='<span>🏠 Главная</span>';
+  document.getElementById('headerActions').innerHTML='';
+  syncNow(true).then(()=>{renderSidebar();if(ui.view!=='editor')renderMain();openPendingArticle()});
   startPolling();
 }
 function openPendingArticle(){
@@ -548,7 +600,20 @@ function openPendingArticle(){
 function signOut(){try{api('logout')}catch(e){}sessionStorage.removeItem('kb_token');sessionStorage.removeItem('kb_user');g.token=null;g.user=null;clearInterval(g.pollTimer);setHash('');showLogin()}
 
 /* ═══════════ ПОЛЬЗОВАТЕЛИ И РОЛИ ═══════════ */
-async function openUsers(){if(!isAdmin()){toast('Управление пользователями доступно администратору','warn');return}document.getElementById('usersModal').classList.add('active');await refreshUsers()}
+function rolePickHtml(cur,fn){
+  return ['viewer','user','admin'].map(k=>{
+    const r=ROLES[k];
+    return `<button type="button" class="role-card ${r.cls} ${cur===k?'sel':''}" onclick="${fn}('${k}')"><span class="rc-top"><span class="rc-i">${r.i}</span><strong>${r.l}</strong><span class="rc-check">✓</span></span><small>${ROLE_DESC[k]}</small></button>`;
+  }).join('');
+}
+function pickNewRole(k){document.getElementById('nuRole').value=k;document.getElementById('nuRolePick').innerHTML=rolePickHtml(k,'pickNewRole')}
+function pickChangeRole(k){document.getElementById('roleNew').value=k;document.getElementById('rolePick').innerHTML=rolePickHtml(k,'pickChangeRole')}
+async function openUsers(){
+  if(!isAdmin()){toast('Управление пользователями доступно администратору','warn');return}
+  pickNewRole(document.getElementById('nuRole').value||'viewer');
+  document.getElementById('usersModal').classList.add('active');
+  await refreshUsers();
+}
 async function refreshUsers(){
   const box=document.getElementById('usersList');
   box.innerHTML='<div style="color:var(--text2);font-size:.85rem">Загрузка…</div>';
@@ -556,32 +621,35 @@ async function refreshUsers(){
     const j=await api('usersList');
     usersCache=j.users||[];
     box.innerHTML=usersCache.map(u=>{
-      const r=ROLES[u.role]||ROLES.user,self=u.login===g.user?.login;
+      const role=effRole(u.login,u.role),r=ROLES[role],self=u.login===g.user?.login,fixed=u.login==='admin';
       return `<div class="u-row">
         <span class="u-ava ${r.cls==='viewer'?'viewer':''}">${esc(((u.name||u.login||'?')[0]||'?').toUpperCase())}</span>
         <span class="u-main"><strong>${esc(u.login)}</strong>${u.name?' · '+esc(u.name):''}<span class="role-badge ${r.cls}">${r.i} ${r.l}</span>${self?'<span class="tag">вы</span>':''}</span>
         <button class="btn btn-secondary btn-sm" onclick="resetPass('${escAttr(u.login)}')" title="Сменить пароль">🔑</button>
-        ${self?'':`<button class="btn btn-secondary btn-sm" onclick="openRoleModal('${escAttr(u.login)}')" title="Сменить роль">🔁</button>`}
-        ${(u.login!=='admin'&&!self)?`<button class="btn btn-danger btn-sm" onclick="delUser('${escAttr(u.login)}')" title="Удалить">🗑️</button>`:''}
+        ${(self||fixed)?'':`<button class="btn btn-secondary btn-sm" onclick="openRoleModal('${escAttr(u.login)}')" title="Сменить роль">🔁</button>`}
+        ${(!fixed&&!self)?`<button class="btn btn-danger btn-sm" onclick="delUser('${escAttr(u.login)}')" title="Удалить">🗑️</button>`:''}
       </div>`;
     }).join('')||'<div style="color:var(--text2);font-size:.85rem">Пока нет пользователей</div>';
   }catch(e){box.innerHTML='<div style="color:var(--danger);font-size:.85rem">'+esc(e.message)+'</div>'}
 }
 async function addUser(){
   if(!isAdmin())return;
-  const login=document.getElementById('nuLogin').value.trim(),name=document.getElementById('nuName').value.trim(),pass=document.getElementById('nuPass').value,role=document.getElementById('nuRole').value;
+  const login=document.getElementById('nuLogin').value.trim(),name=document.getElementById('nuName').value.trim(),pass=document.getElementById('nuPass').value,role=document.getElementById('nuRole').value||'viewer';
   if(!login||pass.length<4){toast('Логин обязателен, пароль от 4 символов','error');return}
+  if(login==='admin'&&role!=='admin'){toast('Встроенный admin всегда администратор','warn');return}
   try{
     await api('userAdd',{login,name,pass,role});
-    toast('Создан '+login+' · '+(ROLES[role]||ROLES.user).l);
+    setRole(login,role);
+    toast('Создан '+login+' · '+ROLES[role].l);
     document.getElementById('nuLogin').value='';document.getElementById('nuName').value='';document.getElementById('nuPass').value='';
+    pickNewRole('viewer');
     refreshUsers();
   }catch(e){toast(e.message==='EXISTS'?'Такой логин уже есть':e.message,'error')}
 }
 async function delUser(login){
   if(!isAdmin())return;
   if(!confirm('Удалить учётную запись '+login+'?'))return;
-  try{await api('userDel',{login});refreshUsers();toast('Удалено')}catch(e){toast(e.message,'error')}
+  try{await api('userDel',{login});dropRole(login);markDirty();refreshUsers();toast('Удалено')}catch(e){toast(e.message,'error')}
 }
 async function resetPass(login){
   if(!isAdmin())return;
@@ -592,24 +660,21 @@ async function resetPass(login){
 function openRoleModal(login){
   if(!isAdmin())return;
   const u=usersCache.find(x=>x.login===login);if(!u)return;
+  const role=effRole(u.login,u.role);
   document.getElementById('roleLogin').value=u.login;
-  document.getElementById('roleName').value=u.name||'';
   document.getElementById('roleWho').value=u.login+(u.name?' · '+u.name:'');
-  document.getElementById('roleNew').value=ROLES[u.role]?u.role:'user';
-  document.getElementById('rolePass').value='';
+  pickChangeRole(role);
   document.getElementById('roleModal').classList.add('active');
 }
-async function applyRoleChange(){
+function applyRoleChange(){
   if(!isAdmin())return;
-  const login=document.getElementById('roleLogin').value,name=document.getElementById('roleName').value,role=document.getElementById('roleNew').value,pass=document.getElementById('rolePass').value;
-  if(pass.length<4){toast('Задайте новый пароль от 4 символов','error');return}
-  if(!confirm(`Учётная запись ${login} будет пересоздана с ролью «${(ROLES[role]||ROLES.user).l}».\nПароль изменится, пользователю нужно войти заново. Продолжить?`))return;
-  try{
-    await api('userDel',{login});
-    await api('userAdd',{login,name,pass,role});
-    closeModal('roleModal');refreshUsers();
-    toast(login+' → '+(ROLES[role]||ROLES.user).l);
-  }catch(e){toast('Не удалось изменить роль: '+e.message,'error');refreshUsers()}
+  const login=document.getElementById('roleLogin').value,role=document.getElementById('roleNew').value;
+  if(!login||!ROLES[role])return;
+  if(login===g.user.login){toast('Свою роль менять нельзя','warn');return}
+  setRole(login,role);
+  closeModal('roleModal');
+  refreshUsers();
+  toast(login+' → '+ROLES[role].l+' · применится у пользователя через несколько секунд');
 }
 
 /* ═══════════ СЛИЯНИЕ / СИНХРОНИЗАЦИЯ ═══════════ */
@@ -632,7 +697,7 @@ async function syncNow(manual=false){
       const merged=mergeDB(db,remote);
       await api('save',{db:merged});
       db={categories:merged.categories,articles:merged.articles};
-      g.dirty=false;cacheSave();renderSidebar();if(ui.view!=='editor')renderMain();
+      g.dirty=false;cacheSave();applyMyRole();renderSidebar();if(ui.view!=='editor')renderMain();
       setSync('online','Сохранено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
       if(manual)toast('Изменения отправлены коллегам');
     }else{
@@ -643,7 +708,7 @@ async function syncNow(manual=false){
         setSync('syncing','Сервер пуст — отправляю базу…');toast('Сервер пуст — отправляю базу на сервер','warn');g.dirty=true;setTimeout(()=>syncNow(false),400);
       }else{
         const changed=JSON.stringify(remote)!==JSON.stringify({categories:db.categories,articles:db.articles});
-        db=remote;cacheSave();
+        db=remote;cacheSave();applyMyRole(!changed);
         if(changed){
           if(ui.view!=='editor'){renderSidebar();renderMain()}else{renderSidebar();checkEditConflict(remote)}
           setSync('online','Обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
@@ -673,14 +738,14 @@ function importBackup(ev){
       const cIn=j.categories||(j.data&&j.data.categories),aIn=j.articles||(j.data&&j.data.articles);
       if(!Array.isArray(cIn)||!Array.isArray(aIn)){toast('В файле нет категорий/статей — это не бэкап базы','error');return}
       if(!confirm('Импортировать бэкап?\nКатегорий: '+cIn.length+', статей: '+aIn.length+'\nТекущее содержимое будет заменено и отправлено на сервер.'))return;
-      db={categories:cIn,articles:aIn};cacheSave();renderSidebar();renderMain();markDirty();toast('Бэкап импортирован — отправляется на сервер');
+      db={categories:cIn,articles:aIn};cacheSave();applyMyRole();renderSidebar();renderMain();markDirty();toast('Бэкап импортирован — отправляется на сервер');
     }catch(e){toast('Не удалось прочитать файл: '+e.message,'error')}
   };
   r.readAsText(f);
 }
 function exportLocal(){
-  const blob=new Blob([JSON.stringify({version:'6.0',exportDate:now(),categories:cats(),articles:arts()},null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`kb-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);toast('Бэкап скачан');
+  const blob=new Blob([JSON.stringify({version:'7.0',exportDate:now(),categories:db.categories.filter(c=>!c.deleted),articles:arts()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`kb-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);toast('Бэкап скачан (роли включены)');
 }
 
 /* ═══════════ КАТЕГОРИИ ═══════════ */
@@ -703,6 +768,7 @@ function saveCategory(){
 }
 function deleteCategory(id){
   if(!canEdit()){denyEdit();return}
+  if(id===SYS_ROLES)return;
   const c=cats().find(x=>x.id===id);if(!c)return;
   const n=artsOf(id).length;
   if(!confirm(`Удалить категорию "${c.name}"?`+(n?`\n\n⚠️ Вместе с ней удалятся ${n} статей!`:'')))return;
@@ -711,7 +777,7 @@ function deleteCategory(id){
   if(ui.catId===id){ui.view='welcome';ui.catId=null;ui.artId=null}
   setHash('');renderSidebar();renderMain();markDirty();toast('Категория удалена');
 }
-function toggleCat(id){const c=db.categories.find(x=>x.id===id);if(c){c.expanded=!c.expanded;cacheSave();renderSidebar()}}
+function toggleCat(id){const c=db.categories.find(x=>x.id===id);if(c&&!c.system){c.expanded=!c.expanded;cacheSave();renderSidebar()}}
 function openCat(id){ui.view='category';ui.catId=id;ui.artId=null;ui.q='';document.getElementById('searchInput').value='';setHash('');renderSidebar();renderMain();document.getElementById('sidebar').classList.remove('open')}
 
 /* ═══════════ СТАТЬИ ═══════════ */
@@ -1291,7 +1357,7 @@ function renderMain(){
   if(ui.view==='welcome'){bc.innerHTML='<span>🏠 Главная</span>';renderWelcome(b)}
   else if(ui.view==='category')renderCatView(b,bc,ha);
   else if(ui.view==='article')renderArtView(b,bc,ha);
-  else if(ui.view==='editor'){if(!canEdit()){ui.view='article';renderMain();return}renderEdView(b,bc,ha)}
+  else if(ui.view==='editor'){if(!canEdit()){ui.view=ui.artId?'article':'welcome';renderMain();return}renderEdView(b,bc,ha)}
   else if(ui.view==='search'){bc.innerHTML=`<span>🔍 Поиск: "${esc(ui.q)}"</span>`;renderSearch(b)}
 }
 function renderWelcome(c){
@@ -1455,8 +1521,8 @@ async function applySettings(){
   await syncNow(true);startPolling();
 }
 function showStats(){
-  const pub=arts().filter(a=>a.status==='published').length,r=roleOf();
-  alert(`📊 Статистика\n\n📁 Категорий: ${cats().length}\n📄 Статей: ${arts().length}\n   ✅ Опубликовано: ${pub}\n   📝 Черновиков: ${arts().length-pub}\n🧱 Блоков: ${arts().reduce((s,a)=>s+(a.blocks||[]).length,0)}\n🗄️ Скрытых исходников: ${arts().filter(a=>a.source&&a.source.text).length}\n🏷️ Тегов: ${new Set(arts().flatMap(a=>a.tags||[])).size}\n\n👤 Вы: ${g.user?.login||'—'}\n${r.i} Роль: ${r.l}${canEdit()?'':' (только чтение)'}\n🔄 Синхронизация: каждые ${cfg.poll} сек`);
+  const pub=arts().filter(a=>a.status==='published').length,r=roleOf(),assigned=Object.keys(roleMap()).length;
+  alert(`📊 Статистика\n\n📁 Категорий: ${cats().length}\n📄 Статей: ${arts().length}\n   ✅ Опубликовано: ${pub}\n   📝 Черновиков: ${arts().length-pub}\n🧱 Блоков: ${arts().reduce((s,a)=>s+(a.blocks||[]).length,0)}\n🔐 Ролей назначено: ${assigned}\n🗄️ Скрытых исходников: ${arts().filter(a=>a.source&&a.source.text).length}\n🏷️ Тегов: ${new Set(arts().flatMap(a=>a.tags||[])).size}\n\n👤 Вы: ${g.user?.login||'—'}\n${r.i} Роль: ${r.l}${canEdit()?'':' (только чтение)'}\n🔄 Синхронизация: каждые ${cfg.poll} сек`);
 }
 function closeModal(id){document.getElementById(id).classList.remove('active')}
 window.onclick=e=>{if(e.target.classList?.contains('modal'))e.target.classList.remove('active')};
@@ -1484,6 +1550,7 @@ window.addEventListener('beforeunload',e=>{if(canEdit()&&(ui.view==='editor'||g.
 /* ═══════════ СТАРТ ═══════════ */
 cfgLoad();cacheLoad();
 pendingArt=readHashArticle();
+document.getElementById('nuRolePick').innerHTML=rolePickHtml('viewer','pickNewRole');
 document.getElementById('srcFloat').innerHTML=SRC_TYPES.map((k,i)=>`<button type="button" onclick="tagSelection('${k}')" title="Alt+${i+1}">${BT[k].i} ${BT[k].l}</button>`).join('')+'<button type="button" class="clr" onclick="clearSelectionMarks()" title="Снять разметку в выделении">✕ Снять</button>';
 document.getElementById('mainBody').addEventListener('scroll',hideSrcFloat);
 (function(){
