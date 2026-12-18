@@ -136,12 +136,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .b-img figcaption{text-align:center;color:var(--text2);font-size:.82rem;margin-top:.5rem;font-style:italic}
 .img-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:3000;display:flex;align-items:center;justify-content:center;padding:2rem;cursor:zoom-out}
 .img-lightbox img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.fmt-bar{display:flex;gap:.3rem;margin-bottom:.4rem;align-items:center;flex-wrap:wrap}
-.fmt-bar button{border:1px solid var(--border);background:#fff;border-radius:4px;cursor:pointer;padding:.15rem .55rem;font-size:.8rem;line-height:1.2}
-.fmt-bar button:hover{border-color:var(--primary);transform:translateY(-1px)}
-.fmt-color{width:18px;height:18px;border-radius:50%;padding:0!important}
-.fmt-sep{width:1px;height:16px;background:var(--border);margin:0 .15rem}
-.fmt-hint{font-size:.7rem;color:var(--text2)}
+.fmt-toolbar{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;padding:.45rem .55rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;margin-bottom:.55rem}
+.fmt-toolbar select{border:1px solid var(--border);border-radius:6px;padding:.28rem .4rem;font-size:.76rem;font-family:inherit;background:#fff;cursor:pointer;color:var(--text);max-width:140px}
+.fmt-toolbar select:focus{outline:none;border-color:var(--primary)}
+.fmt-toolbar button{border:1px solid var(--border);background:#fff;border-radius:6px;cursor:pointer;padding:.22rem .55rem;font-size:.8rem;line-height:1.3;font-family:inherit;color:var(--text)}
+.fmt-toolbar button:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px)}
+.ft-b{font-weight:800}
+.ft-i{font-style:italic;font-family:Georgia,serif}
+.ft-u{text-decoration:underline}
+.ft-s{text-decoration:line-through}
+.ft-x{font-size:.72rem!important;color:var(--text2)!important}
+.ft-x:hover{color:var(--danger)!important;border-color:var(--danger)!important}
+.cw{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;position:relative;font-size:.82rem;overflow:hidden;flex-shrink:0}
+.cw:hover{border-color:var(--primary)}
+.cw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.fmt-color{width:18px;height:18px;border-radius:50%;padding:0!important;flex-shrink:0}
+.fmt-sep{width:1px;height:18px;background:var(--border);margin:0 .15rem}
+.fmt-hint{font-size:.7rem;color:var(--text2);margin-left:auto}
+.tok{color:#9aa3b2}
 .grip{cursor:grab;color:var(--text2);padding:0 .35rem;font-size:1rem;user-select:none}
 .grip:hover{color:var(--primary)}
 .grip:active{cursor:grabbing}
@@ -275,7 +287,7 @@ mark{background:#fef08a;padding:0 2px;border-radius:2px}
 .login-card .editor-field{text-align:left}
 .setup-note{background:var(--bg);border-radius:var(--radius);padding:.85rem;font-size:.78rem;color:var(--text2);text-align:left;margin-top:1.25rem;line-height:1.6}
 .setup-note code{background:#e5e7eb;padding:.1rem .3rem;border-radius:3px;font-size:.9em}
-@media(max-width:768px){.sidebar{position:absolute;z-index:100;height:100%;transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.main-body{padding:1rem}.editor-row{grid-template-columns:1fr}.art-title{font-size:1.5rem}.menu-toggle{display:inline-flex!important}.src-hint{display:none}.src-float{max-width:94vw}.src-wrap{max-height:340px}.mk-chip{max-width:200px}}
+@media(max-width:768px){.sidebar{position:absolute;z-index:100;height:100%;transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.main-body{padding:1rem}.editor-row{grid-template-columns:1fr}.art-title{font-size:1.5rem}.menu-toggle{display:inline-flex!important}.src-hint{display:none}.src-float{max-width:94vw}.src-wrap{max-height:340px}.mk-chip{max-width:200px}.fmt-hint{display:none}}
 .menu-toggle{display:none}
 </style>
 </head>
@@ -381,12 +393,24 @@ const BT={heading:{l:'Заголовок',i:'🔤'},paragraph:{l:'Текст',i:
 const SRC_TYPES=['heading','command','info','paragraph','warning','success','list'];
 const TEXT_TYPES=['heading','paragraph','command','warning','info','success','list'];
 const COLORS={red:'#dc2626',green:'#059669',blue:'#2563eb',orange:'#d97706',purple:'#7c3aed',gray:'#6b7280'};
+const FONTS={
+ arial:{l:'Arial',v:'Arial,Helvetica,sans-serif'},
+ verdana:{l:'Verdana',v:'Verdana,Geneva,sans-serif'},
+ tahoma:{l:'Tahoma',v:'Tahoma,sans-serif'},
+ trebuchet:{l:'Trebuchet MS',v:'\'Trebuchet MS\',sans-serif'},
+ times:{l:'Times New Roman',v:'\'Times New Roman\',Times,serif'},
+ georgia:{l:'Georgia',v:'Georgia,serif'},
+ courier:{l:'Courier New',v:'\'Courier New\',Consolas,monospace'}
+};
+const SIZES=[12,14,16,18,20,24,28,32,40];
+const PALETTE=['#dc2626','#d97706','#059669','#2563eb','#7c3aed','#db2777','#111827','#6b7280'];
 
 let cfg={poll:15};
 let db={categories:[],articles:[]};
 let ui={view:'welcome',artId:null,catId:null,q:'',blocks:[],emoji:'📁',editStart:null,src:'',marks:[],srcOpen:true,previewOpen:false,manualOpen:false};
 let g={token:null,user:null,pollTimer:null,dirty:false,pushTimer:null,draftTimer:null};
 let dragId=null;
+const selCache={};
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>new Date().toISOString();
@@ -403,6 +427,15 @@ function cacheSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(db))}catch(e
 function cacheLoad(){try{const r=localStorage.getItem(LS_KEY);if(r){const p=JSON.parse(r);db.categories=p.categories||[];db.articles=p.articles||[]}}catch(e){}}
 function cfgSave(){localStorage.setItem(LS_CFG,JSON.stringify(cfg))}
 function cfgLoad(){try{const r=localStorage.getItem(LS_CFG);if(r)cfg={...cfg,...JSON.parse(r)}}catch(e){}}
+
+/* ═══════════ ВЫДЕЛЕНИЕ (кэш для select/палитры) ═══════════ */
+function cacheSel(id){const ta=document.getElementById(id);if(ta&&ta.selectionEnd>ta.selectionStart)selCache[id]={s:ta.selectionStart,e:ta.selectionEnd}}
+function getSel(ta){
+  if(ta.selectionEnd>ta.selectionStart)return{s:ta.selectionStart,e:ta.selectionEnd};
+  const c=selCache[ta.id];
+  if(c&&c.e<=ta.value.length&&c.e>c.s)return c;
+  return null;
+}
 
 /* ═══════════ ЧЕРНОВИКИ ═══════════ */
 function draftFields(){const t=document.getElementById('edTitle'),d=document.getElementById('edDesc'),s=document.getElementById('edStatus'),tg=document.getElementById('edTags'),ct=document.getElementById('edCategory');return{title:t?t.value:'',desc:d?d.value:'',status:s?s.value:'draft',tags:tg?tg.value:'',cat:ct?ct.value:''}}
@@ -639,6 +672,9 @@ function sourceFromBlocks(blocks){
 
 /* ═══════════ ПОЛЕ ИСХОДНИКА С РАЗМЕТКОЙ ═══════════ */
 function srcGrow(){const ta=document.getElementById('srcText');if(!ta)return;ta.style.height='auto';ta.style.height=Math.max(270,ta.scrollHeight)+'px'}
+function dimTokens(h){
+  return h.replace(/(\{(?:size:\d{1,2}|font:[a-z]+|color:#[0-9a-fA-F]{6}|bg:#[0-9a-fA-F]{6}|red|green|blue|orange|purple|gray):|\*\*|__|~~|==|\})/g,'<span class="tok">$1</span>');
+}
 function renderMarks(){
   const back=document.getElementById('srcBack');if(!back)return;
   const text=ui.src;
@@ -647,12 +683,12 @@ function renderMarks(){
   let html='',pos=0;
   ms.forEach(m=>{
     if(m.start<pos||m.end>text.length)return;
-    html+=esc(text.slice(pos,m.start));
+    html+=dimTokens(esc(text.slice(pos,m.start)));
     const cls=m.type==='list'?'mk-list-t':'mk-'+m.type;
-    html+='<span class="mk '+cls+'" data-id="'+m.id+'" data-t="'+escAttr(BT[m.type].i+' '+BT[m.type].l.toUpperCase())+'">'+esc(text.slice(m.start,m.end))+'</span>';
+    html+='<span class="mk '+cls+'" data-id="'+m.id+'" data-t="'+escAttr(BT[m.type].i+' '+BT[m.type].l.toUpperCase())+'">'+dimTokens(esc(text.slice(m.start,m.end)))+'</span>';
     pos=m.end;
   });
-  html+=esc(text.slice(pos));
+  html+=dimTokens(esc(text.slice(pos)));
   back.innerHTML=html+'\u200b';
 }
 function remapMarks(oldT,newT){
@@ -670,8 +706,19 @@ function remapMarks(oldT,newT){
   });
   ui.marks=kept.filter(m=>m.start>=0&&m.end<=newT.length&&m.start<m.end);
 }
+function shiftMarksWrap(s,e,l1,l2){
+  ui.marks=ui.marks.map(m=>{
+    let a=m.start,b=m.end;
+    if(m.start>=s)a+=l1;
+    if(m.end>s)b+=l1;
+    if(m.start>=e)a+=l2;
+    if(m.end>e)b+=l2;
+    return{...m,start:a,end:b};
+  });
+}
 function srcInput(v){
   const old=ui.src;ui.src=v;remapMarks(old,v);
+  delete selCache['srcText'];
   renderMarks();srcGrow();updateMarkUI();touchDraft();
 }
 function srcSelection(){const ta=document.getElementById('srcText');if(!ta)return null;const s=ta.selectionStart,e=ta.selectionEnd;if(e>s&&ta.value.slice(s,e).trim())return{s,e};return null}
@@ -686,7 +733,7 @@ function tagSelection(type){
   ui.marks.push({id:uid(),start:a,end:b,type});
   ui.marks.sort((x,y)=>x.start-y.start);
   renderMarks();updateMarkUI();touchDraft();hideSrcFloat();
-  ta.focus();ta.setSelectionRange(a,b);
+  ta.focus();ta.setSelectionRange(a,b);cacheSel('srcText');
   toast(BT[type].i+' '+(had?'Перепомечено':'Помечено')+' как «'+BT[type].l+'»');
 }
 function removeMark(id){ui.marks=ui.marks.filter(m=>m.id!==id);renderMarks();updateMarkUI();touchDraft();toast('Разметка снята','warn')}
@@ -698,11 +745,11 @@ function clearSelectionMarks(){
   renderMarks();updateMarkUI();touchDraft();hideSrcFloat();
   toast(n>ui.marks.length?'Разметка в выделении снята':'В выделении нет разметки','warn');
 }
-function clearSrc(){const ta=document.getElementById('srcText');if(!ta||!ta.value)return;if(!confirm('Очистить исходный текст вместе с разметкой?'))return;ta.value='';ui.src='';ui.marks=[];renderMarks();srcGrow();updateMarkUI();touchDraft()}
+function clearSrc(){const ta=document.getElementById('srcText');if(!ta||!ta.value)return;if(!confirm('Очистить исходный текст вместе с разметкой?'))return;ta.value='';ui.src='';ui.marks=[];delete selCache['srcText'];renderMarks();srcGrow();updateMarkUI();touchDraft()}
 function focusMark(id){
   const m=ui.marks.find(x=>x.id===id);if(!m)return;
   const ta=document.getElementById('srcText');if(!ta)return;
-  ta.focus();ta.setSelectionRange(m.start,m.end);
+  ta.focus();ta.setSelectionRange(m.start,m.end);cacheSel('srcText');
   const span=document.querySelector('.mk[data-id="'+id+'"]');
   if(span)span.scrollIntoView({block:'center',behavior:'smooth'});
   updateSrcButtons();
@@ -767,12 +814,130 @@ function showSrcFloat(x,y){
   let top=y-h-14;if(top<8)top=Math.min(y+22,window.innerHeight-h-8);
   f.style.left=left+'px';f.style.top=top+'px';
 }
-function srcMouseUp(ev){updateSrcButtons();if(srcSelection())showSrcFloat(ev.clientX,ev.clientY);else hideSrcFloat()}
-function srcKeyUp(ev){updateSrcButtons();if(srcSelection()){const r=document.getElementById('srcText').getBoundingClientRect();showSrcFloat(r.left+Math.min(r.width/2,260),r.top+34)}else hideSrcFloat()}
+function srcMouseUp(ev){cacheSel('srcText');updateSrcButtons();if(srcSelection())showSrcFloat(ev.clientX,ev.clientY);else hideSrcFloat()}
+function srcKeyUp(ev){cacheSel('srcText');updateSrcButtons();if(srcSelection()){const r=document.getElementById('srcText').getBoundingClientRect();showSrcFloat(r.left+Math.min(r.width/2,260),r.top+34)}else hideSrcFloat()}
+
+/* ═══════════ ФОРМАТИРОВАНИЕ: шрифт / размер / цвет ═══════════ */
+function applyInline(s){
+  let out=s,prev;
+  for(let i=0;i<10;i++){
+    prev=out;
+    out=out
+      .replace(/\{(red|green|blue|orange|purple|gray):([^{}]+)\}/g,(m,c,t)=>'<span style="color:'+COLORS[c]+'">'+t+'</span>')
+      .replace(/\{color:(#[0-9a-fA-F]{6}):([^{}]+)\}/g,'<span style="color:$1">$2</span>')
+      .replace(/\{bg:(#[0-9a-fA-F]{6}):([^{}]+)\}/g,'<span style="background:$1;padding:0 3px;border-radius:3px">$2</span>')
+      .replace(/\{size:(\d{1,2}):([^{}]+)\}/g,(m,n,t)=>(+n>=8&&+n<=72)?'<span style="font-size:'+n+'px">'+t+'</span>':m)
+      .replace(/\{font:([a-z]+):([^{}]+)\}/g,(m,f,t)=>FONTS[f]?'<span style="font-family:'+FONTS[f].v+'">'+t+'</span>':m);
+    if(out===prev)break;
+  }
+  out=out
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>')
+    .replace(/__([^_]+)__/g,'<u>$1</u>')
+    .replace(/~~([^~]+)~~/g,'<s>$1</s>')
+    .replace(/==([^=\n]+)==/g,'<mark>$1</mark>');
+  return out;
+}
+const inlineFmt=t=>applyInline(esc(t));
+function stripFmt(t){
+  let prev;
+  do{prev=t;
+    t=t.replace(/\{(?:size:\d{1,2}|font:[a-z]+|color:#[0-9a-fA-F]{6}|bg:#[0-9a-fA-F]{6}|red|green|blue|orange|purple|gray):([^{}]*)\}/g,'$1');
+  }while(t!==prev);
+  return t
+    .replace(/\*\*([^*]+)\*\*/g,'$1')
+    .replace(/__([^_]+)__/g,'$1')
+    .replace(/~~([^~]+)~~/g,'$1')
+    .replace(/==([^=\n]+)==/g,'$1')
+    .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1$2');
+}
+function fmtTokens(kind,val){
+  switch(kind){
+    case'bold':return['**','**'];
+    case'italic':return['*','*'];
+    case'underline':return['__','__'];
+    case'strike':return['~~','~~'];
+    case'mark':return['==','=='];
+    case'size':return(/^\d{1,2}$/.test(val)&&+val>=8&&+val<=72)?['{size:'+val+':','}']:null;
+    case'font':return FONTS[val]?['{font:'+val+':','}']:null;
+    case'color':return/^#[0-9a-fA-F]{6}$/.test(val)?['{color:'+val+':','}']:null;
+    case'bg':return/^#[0-9a-fA-F]{6}$/.test(val)?['{bg:'+val+':','}']:null;
+  }
+  return null;
+}
+function formatSelection(ta,kind,val){
+  const sel=getSel(ta);
+  if(!sel){toast('Сначала выделите текст','warn');return null}
+  const v=ta.value,s=sel.s,e=sel.e,selected=v.slice(s,e);
+  if(kind==='clear'){
+    const stripped=stripFmt(selected);
+    if(stripped===selected){toast('В выделении нет форматирования','warn');return null}
+    ta.value=v.slice(0,s)+stripped+v.slice(e);
+    ta.focus();ta.setSelectionRange(s,s+stripped.length);selCache[ta.id]={s,e:s+stripped.length};
+    return{mode:'remap'};
+  }
+  const tk=fmtTokens(kind,val);if(!tk)return null;
+  const open=tk[0],close=tk[1];
+  if(s>=open.length&&v.slice(s-open.length,s)===open&&v.slice(e,e+close.length)===close){
+    ta.value=v.slice(0,s-open.length)+selected+v.slice(e+close.length);
+    const ns=s-open.length;
+    ta.focus();ta.setSelectionRange(ns,ns+selected.length);selCache[ta.id]={s:ns,e:ns+selected.length};
+    return{mode:'remap'};
+  }
+  ta.value=v.slice(0,s)+open+selected+close+v.slice(e);
+  ta.focus();ta.setSelectionRange(s+open.length,s+open.length+selected.length);
+  selCache[ta.id]={s:s+open.length,e:s+open.length+selected.length};
+  return{mode:'wrap',s,e,l1:open.length,l2:close.length};
+}
+function fmtSource(kind,val){
+  const ta=document.getElementById('srcText');if(!ta)return;
+  const r=formatSelection(ta,kind,val);if(!r)return;
+  if(r.mode==='wrap'){
+    ui.src=ta.value;
+    shiftMarksWrap(r.s,r.e,r.l1,r.l2);
+    renderMarks();srcGrow();updateMarkUI();touchDraft();
+  }else{
+    srcInput(ta.value);
+    selCache[ta.id]={s:ta.selectionStart,e:ta.selectionEnd};
+    toast('Форматирование снято');
+  }
+}
+function fmtBlock(bid,kind,val){
+  const ta=document.getElementById('ta-'+bid),b=ui.blocks.find(x=>x.id===bid);if(!ta||!b)return;
+  const r=formatSelection(ta,kind,val);if(!r)return;
+  b.content=ta.value;touchDraft();updateMarkUI();
+  if(r.mode!=='wrap')toast('Форматирование снято');
+}
+function toolbarHtml(h,A){
+  return `<div class="fmt-toolbar">
+    <select title="Шрифт выделенного текста" onchange="if(this.value){${h}(${A}'font',this.value);this.selectedIndex=0}">
+      <option value="">Шрифт…</option>
+      ${Object.keys(FONTS).map(k=>`<option value="${k}">${FONTS[k].l}</option>`).join('')}
+    </select>
+    <select title="Размер выделенного текста" onchange="if(this.value){${h}(${A}'size',this.value);this.selectedIndex=0}">
+      <option value="">Размер…</option>
+      ${SIZES.map(n=>`<option value="${n}">${n} px</option>`).join('')}
+    </select>
+    <span class="fmt-sep"></span>
+    <button type="button" class="ft-b" onmousedown="event.preventDefault()" onclick="${h}(${A}'bold')" title="Жирный (Ctrl+B)">Ж</button>
+    <button type="button" class="ft-i" onmousedown="event.preventDefault()" onclick="${h}(${A}'italic')" title="Курсив (Ctrl+I)">К</button>
+    <button type="button" class="ft-u" onmousedown="event.preventDefault()" onclick="${h}(${A}'underline')" title="Подчёркнутый (Ctrl+U)">Ч</button>
+    <button type="button" class="ft-s" onmousedown="event.preventDefault()" onclick="${h}(${A}'strike')" title="Зачёркнутый">З</button>
+    <span class="fmt-sep"></span>
+    ${PALETTE.map(c=>`<button type="button" class="fmt-color" style="background:${c}" onmousedown="event.preventDefault()" onclick="${h}(${A}'color','${c}')" title="Цвет текста ${c}"></button>`).join('')}
+    <label class="cw" title="Свой цвет текста">🎨<input type="color" value="#dc2626" onchange="${h}(${A}'color',this.value)"></label>
+    <span class="fmt-sep"></span>
+    <button type="button" onmousedown="event.preventDefault()" onclick="${h}(${A}'mark')" title="Жёлтый маркер">🖍</button>
+    <label class="cw" title="Свой цвет фона (выделение)">🖌<input type="color" value="#fef08a" onchange="${h}(${A}'bg',this.value)"></label>
+    <span class="fmt-sep"></span>
+    <button type="button" class="ft-x" onmousedown="event.preventDefault()" onclick="${h}(${A}'clear')" title="Снять всё форматирование с выделенного">✕ формат</button>
+    <span class="fmt-hint">выделите текст → нажмите · повторно = снять</span>
+  </div>`;
+}
 
 /* ═══════════ РУЧНЫЕ БЛОКИ ═══════════ */
 function addBlock(type){ui.blocks.push({id:uid(),type,content:''});renderBlocks();updateMarkUI();touchDraft();setTimeout(()=>{const ts=document.querySelectorAll('#blocksList textarea');const l=ts[ts.length-1];if(l){l.focus();l.scrollIntoView({behavior:'smooth',block:'center'})}},50)}
-function updBlock(id,v){const b=ui.blocks.find(x=>x.id===id);if(b)b.content=v;touchDraft()}
+function updBlock(id,v){const b=ui.blocks.find(x=>x.id===id);if(b)b.content=v;delete selCache['ta-'+id];touchDraft();if(ui.previewOpen)renderPreview()}
 function delBlock(id){ui.blocks=ui.blocks.filter(x=>x.id!==id);renderBlocks();updateMarkUI();touchDraft()}
 function moveBlock(id,d){const i=ui.blocks.findIndex(x=>x.id===id);if(i<0)return;const j=i+d;if(j<0||j>=ui.blocks.length)return;[ui.blocks[i],ui.blocks[j]]=[ui.blocks[j],ui.blocks[i]];renderBlocks();updateMarkUI();touchDraft()}
 function gripDown(ev){const bl=ev.currentTarget.closest('.ed-block');if(bl)bl.setAttribute('draggable','true')}
@@ -782,38 +947,6 @@ function blockDragOver(ev){ev.preventDefault();ev.dataTransfer.dropEffect='move'
 function blockDragLeave(ev){ev.currentTarget.classList.remove('drag-over')}
 function blockDrop(ev,targetId){ev.preventDefault();ev.currentTarget.classList.remove('drag-over');if(!dragId||dragId===targetId)return;const from=ui.blocks.findIndex(b=>b.id===dragId),to=ui.blocks.findIndex(b=>b.id===targetId);if(from<0||to<0)return;const[m]=ui.blocks.splice(from,1);ui.blocks.splice(to,0,m);dragId=null;renderBlocks();updateMarkUI();touchDraft()}
 function blockDragEnd(){dragId=null;document.querySelectorAll('.ed-block').forEach(e=>{e.classList.remove('drag-over');e.setAttribute('draggable','false')})}
-
-/* ═══════════ ФОРМАТИРОВАНИЕ ═══════════ */
-function applyInline(s){
-  s=s.replace(/\{(red|green|blue|orange|purple|gray):([^{}]+)\}/g,(m,c,txt)=>'<span style="color:'+COLORS[c]+'">'+txt+'</span>');
-  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
-  s=s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>');
-  s=s.replace(/==([^=\n]+)==/g,'<mark>$1</mark>');
-  return s;
-}
-const inlineFmt=t=>applyInline(esc(t));
-function fmtSel(bid,kind){
-  const ta=document.getElementById('ta-'+bid);if(!ta)return;
-  const b=ui.blocks.find(x=>x.id===bid);if(!b)return;
-  const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value,sel=v.slice(s,e)||'текст';
-  let wrapped;
-  if(kind==='bold')wrapped='**'+sel+'**';
-  else if(kind==='italic')wrapped='*'+sel+'*';
-  else if(kind==='mark')wrapped='=='+sel+'==';
-  else wrapped='{'+kind+':'+sel+'}';
-  ta.value=v.slice(0,s)+wrapped+v.slice(e);b.content=ta.value;
-  ta.focus();ta.selectionStart=s;ta.selectionEnd=s+wrapped.length;touchDraft();
-}
-function fmtBar(id){
-  return `<div class="fmt-bar">
-    <button type="button" onclick="fmtSel('${id}','bold')" title="Жирный"><b>Ж</b></button>
-    <button type="button" onclick="fmtSel('${id}','italic')" title="Курсив"><i>К</i></button>
-    <button type="button" onclick="fmtSel('${id}','mark')" title="Жёлтый маркер">🖍</button>
-    <span class="fmt-sep"></span>
-    ${Object.keys(COLORS).map(c=>`<button type="button" class="fmt-color" style="background:${COLORS[c]}" onclick="fmtSel('${id}','${c}')" title="Цвет текста"></button>`).join('')}
-    <span class="fmt-hint">выделите текст → нажмите кнопку</span>
-  </div>`;
-}
 
 /* ═══════════ ТАБЛИЦЫ ═══════════ */
 function splitRow(line){const out=[];let cur='';for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='\\'&&line[i+1]==='|'){cur+='|';i++}else if(ch==='|'){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(s=>s.trim())}
@@ -923,7 +1056,7 @@ function blockEditorBody(b){
   }
   const FMTABLE=['paragraph','heading','list','warning','info','success'].includes(b.type);
   const ph={heading:'Текст заголовка…',paragraph:'Введите текст…',command:'sudo apt update',warning:'Текст предупреждения…',info:'Полезная информация…',success:'Совет…',list:'Первый пункт\nВторой пункт'}[b.type]||'';
-  return `${FMTABLE?fmtBar(b.id):''}<textarea id="ta-${b.id}" class="${b.type==='command'?'code':''}" placeholder="${ph}" oninput="updBlock('${b.id}',this.value)">${esc(b.content)}</textarea>`;
+  return `${FMTABLE?toolbarHtml('fmtBlock',"'"+b.id+"',"):''}<textarea id="ta-${b.id}" class="${b.type==='command'?'code':''}" placeholder="${ph}" oninput="updBlock('${b.id}',this.value)" onselect="cacheSel(this.id)" onkeyup="cacheSel(this.id)" onmouseup="cacheSel(this.id)">${esc(b.content)}</textarea>`;
 }
 
 /* ═══════════ ПОИСК ═══════════ */
@@ -1031,7 +1164,7 @@ function renderWelcome(c){
   <button class="btn btn-primary" onclick="openCatModal()">📁 Создать категорию</button>
   <div style="margin-top:2.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.85rem;max-width:660px;width:100%">
     <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">🏷️</div><strong style="display:block;font-size:.9rem">Разметка на месте</strong><small style="color:var(--text2)">Выделил → пометил типом прямо в тексте</small></div>
-    <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">💾</div><strong style="display:block;font-size:.9rem">Статья по сохранению</strong><small style="color:var(--text2)">Блоки собираются при нажатии «Сохранить»</small></div>
+    <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">🎨</div><strong style="display:block;font-size:.9rem">Шрифт · размер · цвет</strong><small style="color:var(--text2)">Панель формата + Ctrl+B / I / U</small></div>
     <div style="padding:1.25rem;background:#fff;border-radius:12px;border:1px solid var(--border)"><div style="font-size:1.5rem;margin-bottom:.35rem">🗄️</div><strong style="display:block;font-size:.9rem">Исходник хранится</strong><small style="color:var(--text2)">Сохраняется скрыто, в статье не виден</small></div>
   </div></div>`;
 }
@@ -1112,13 +1245,14 @@ function renderEdView(c,bc,ha){
         <div class="src-steps">
           <span class="src-step"><b>1</b> вставьте текст</span>
           <span class="src-step"><b>2</b> выделите фрагмент</span>
-          <span class="src-step"><b>3</b> выберите тип — он подсветится тегом здесь же</span>
+          <span class="src-step"><b>3</b> тип блока или формат — прямо здесь</span>
           <span class="src-step"><b>4</b> «Сохранить статью» — соберутся блоки</span>
         </div>
+        ${toolbarHtml('fmtSource','')}
         <div class="src-wrap" id="srcWrap">
           <div class="src-inner">
             <div class="src-back" id="srcBack" aria-hidden="true"></div>
-            <textarea id="srcText" class="src-input" spellcheck="false" oninput="srcInput(this.value)" onmouseup="srcMouseUp(event)" onkeyup="srcKeyUp(event)" onselect="updateSrcButtons()" onblur="setTimeout(updateSrcButtons,120)">${esc(ui.src)}</textarea>
+            <textarea id="srcText" class="src-input" spellcheck="false" oninput="srcInput(this.value)" onmouseup="srcMouseUp(event)" onkeyup="srcKeyUp(event)" onselect="cacheSel(this.id);updateSrcButtons()" onblur="setTimeout(updateSrcButtons,120)">${esc(ui.src)}</textarea>
           </div>
         </div>
         <div class="src-tools">
@@ -1129,7 +1263,7 @@ function renderEdView(c,bc,ha){
         </div>
         <div class="mk-summary" id="mkSummary"></div>
         <div class="mk-list" id="mkList"></div>
-        <div class="src-note">Неразмеченные куски станут обычным текстом. Исходник с разметкой сохраняется вместе со статьёй, но в готовой статье не показывается — при следующем редактировании он снова откроется здесь.</div>
+        <div class="src-note">Неразмеченные куски станут обычным текстом. Формат записывается токенами: **жирный**, __подчёркнутый__, {size:20:размер}, {font:georgia:шрифт}, {color:#dc2626:цвет} — в исходнике они видны (серые), а в предпросмотре, статье и PDF отображаются красиво. Токены можно вкладывать. Исходник с разметкой сохраняется вместе со статьёй, но в готовой статье не показывается.</div>
       </div>
     </div>
 
@@ -1183,8 +1317,13 @@ function closeModal(id){document.getElementById(id).classList.remove('active')}
 window.onclick=e=>{if(e.target.classList?.contains('modal'))e.target.classList.remove('active')};
 document.addEventListener('mousedown',e=>{const f=document.getElementById('srcFloat');if(f&&f.style.display!=='none'&&!(e.target.closest&&e.target.closest('#srcFloat')))hideSrcFloat()});
 document.addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key==='s'&&ui.view==='editor'){e.preventDefault();saveArticle();return}
-  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();document.getElementById('searchInput').focus();return}
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'&&ui.view==='editor'){e.preventDefault();saveArticle();return}
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'){e.preventDefault();document.getElementById('searchInput').focus();return}
+  if(ui.view==='editor'&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='KeyB'||e.code==='KeyI'||e.code==='KeyU')){
+    const ae=document.activeElement,kind=e.code==='KeyB'?'bold':e.code==='KeyI'?'italic':'underline';
+    if(ae&&ae.id==='srcText'){e.preventDefault();fmtSource(kind);return}
+    if(ae&&ae.id&&ae.id.indexOf('ta-')===0){e.preventDefault();fmtBlock(ae.id.slice(3),kind);return}
+  }
   if(ui.view==='editor'&&e.altKey&&/^[1-7]$/.test(e.key)){const sel=srcSelection();if(sel){e.preventDefault();tagSelection(SRC_TYPES[+e.key-1])}return}
   if(e.key==='Escape'){document.querySelectorAll('.modal.active').forEach(m=>m.classList.remove('active'));document.querySelectorAll('.img-lightbox').forEach(l=>l.remove());hideSrcFloat()}
 });
